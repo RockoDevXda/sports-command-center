@@ -491,6 +491,16 @@ function resetAndRender() { visibleLimit = 25; render(); }
 function showMore() { visibleLimit += 25; render(); }
 function registerPick(key, label, prob, meta) { pickRegistry[key] = { key, label, prob, meta }; }
 
+function get82GamesBadgeHtml(obj) {
+  const raw = obj?.eighty_two_note || obj?.eighty_two_tag || "";
+  if (raw) return `<span class="s-tag cyan">${escHtml(raw)}</span>`;
+  const n = parseFloat(obj?.eighty_two_nudge);
+  if (!isNaN(n) && Math.abs(n) >= 0.2) {
+    return `<span class="s-tag cyan">82G ${n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1)}</span>`;
+  }
+  return "";
+}
+
 function toggleSlipByKey(key) {
   const pick = pickRegistry[key];
   if (pick?.meta?.sport === "nba" && pick.meta.playerId) {
@@ -616,7 +626,7 @@ function buildEvBoard() {
           key: k, category: "PROPS", badge: "🔥 NBA PROP",
           title: `${p.player} ${m.market}`,
           subtitle: `${p.team || ""} vs ${p.opponent || ""} • Sim: ${m.proj ?? "-"}${bookSnippet}${nvSnippet}`,
-          tags: p.tags || [], prob: m.prob, evPct, qKellyPct, bestBook: m.best_book || "Consensus", bestOdds, noVigOdds: m.no_vig_odds || null, dots: m.dots || "", gameId: p.game_id
+          tags: p.tags || [], eightyTwoHtml: get82GamesBadgeHtml(p), prob: m.prob, evPct, qKellyPct, bestBook: m.best_book || "Consensus", bestOdds, noVigOdds: m.no_vig_odds || null, dots: m.dots || "", gameId: p.game_id
         });
       }
     }
@@ -639,7 +649,7 @@ function buildEvBoard() {
           key: k, category: "NBAGAMES", badge: "🏀 NBA SPREAD",
           title: g.spread_pick,
           subtitle: `${awayLbl} (${g.away_proj ?? "-"}) @ ${homeLbl} (${g.home_proj ?? "-"})${bookSnippet}${nvSnippet}`,
-          tags: g.move_badges || [], prob: g.spread_cover_pct, evPct, qKellyPct, bestBook: g.best_book || "Consensus", bestOdds, noVigOdds: g.no_vig_odds || null, dots: "", gameId: g.id
+          tags: g.move_badges || [], eightyTwoHtml: get82GamesBadgeHtml(g), prob: g.spread_cover_pct, evPct, qKellyPct, bestBook: g.best_book || "Consensus", bestOdds, noVigOdds: g.no_vig_odds || null, dots: "", gameId: g.id
         });
       }
     }
@@ -658,7 +668,7 @@ function buildEvBoard() {
           key: k, category: "NBAGAMES", badge: "🏀 NBA TOTAL",
           title: `${awayLbl}/${homeLbl} ${g.total_pick}`,
           subtitle: `Sim: ${g.total_proj ?? "-"} vs O/U ${g.over_under}${bookSnippet}${nvSnippet}`,
-          tags: g.move_badges || [], prob: g.total_cover_pct, evPct, qKellyPct, bestBook: bestBook || "Consensus", bestOdds, noVigOdds: nvOdds, dots: "", gameId: g.id
+          tags: g.move_badges || [], eightyTwoHtml: get82GamesBadgeHtml(g), prob: g.total_cover_pct, evPct, qKellyPct, bestBook: bestBook || "Consensus", bestOdds, noVigOdds: nvOdds, dots: "", gameId: g.id
         });
       }
     }
@@ -681,7 +691,7 @@ function buildEvBoard() {
           key: k, category: "NCAA", badge: "🎓 NCAA ATS",
           title: g.spread_pick,
           subtitle: `${awayLbl} (${g.away_proj ?? "-"}) @ ${homeLbl} (${g.home_proj ?? "-"})${bookSnippet}${nvSnippet}`,
-          tags: g.move_badges || [], prob: g.spread_cover_pct, evPct, qKellyPct, bestBook: g.best_book || "Consensus", bestOdds: spOdds, noVigOdds: g.no_vig_odds || null, dots: "", gameId: g.id
+          tags: g.move_badges || [], eightyTwoHtml: "", prob: g.spread_cover_pct, evPct, qKellyPct, bestBook: g.best_book || "Consensus", bestOdds: spOdds, noVigOdds: g.no_vig_odds || null, dots: "", gameId: g.id
         });
       }
     }
@@ -700,7 +710,7 @@ function buildEvBoard() {
           key: k, category: "NCAA", badge: "🎓 NCAA TOTAL",
           title: `${awayLbl}/${homeLbl} ${g.total_pick}`,
           subtitle: `Sim: ${g.total_proj ?? "-"} vs O/U ${g.over_under}${bookSnippet}${nvSnippet}`,
-          tags: g.move_badges || [], prob: g.total_cover_pct, evPct, qKellyPct, bestBook: totBook || "Consensus", bestOdds: totOdds, noVigOdds: nvOdds, dots: "", gameId: g.id
+          tags: g.move_badges || [], eightyTwoHtml: "", prob: g.total_cover_pct, evPct, qKellyPct, bestBook: totBook || "Consensus", bestOdds: totOdds, noVigOdds: nvOdds, dots: "", gameId: g.id
         });
       }
     }
@@ -1212,6 +1222,7 @@ function renderGameCards(gamesList, prefix, sportTag, activeSubFilter, q, filter
     const atsSel = slip.some(s => s.key === atsKey), totSel = slip.some(s => s.key === totKey), mlSel = slip.some(s => s.key === mlKey);
     const simTotal = g.total_proj ?? +((parseFloat(g.away_proj) || 0) + (parseFloat(g.home_proj) || 0)).toFixed(1);
     const moveTags = (g.move_badges || []).map(b => `<span class="s-tag ${b.includes("B2B") ? "" : "cyan"}">${escHtml(b)}</span>`).join("");
+    const eightyTwoTag = get82GamesBadgeHtml(g);
     const bookTag = g.best_book ? `<span class="s-tag gold">Best: ${escHtml(g.best_book)} ${fmtAmerican(spOdds)}${g.no_vig_odds ? ` • NV ${fmtAmerican(g.no_vig_odds)}` : ""}</span>` : "";
 
     return `<article class="card ${(atsSel || totSel || mlSel) ? "in-slip" : ""}">
@@ -1219,7 +1230,7 @@ function renderGameCards(gamesList, prefix, sportTag, activeSubFilter, q, filter
         <div>
           <div class="c-name">${escHtml(awayLbl)} @ ${escHtml(homeLbl)}</div>
           <div class="c-meta">${escHtml(g.tipoff || "")} • ${escHtml(g.market_line || "PK")}${g.has_total ? ` • O/U ${g.over_under}` : ""}${g.exp_pace ? ` • Pace ${g.exp_pace}` : ""}</div>
-          ${(moveTags || bookTag) ? `<div class="sharp-tags">${bookTag}${moveTags}</div>` : ""}
+          ${(moveTags || bookTag || eightyTwoTag) ? `<div class="sharp-tags">${bookTag}${eightyTwoTag}${moveTags}</div>` : ""}
         </div>
         ${g.has_line ? `<span class="edge-tag">+${g.edge_pts ?? 0} ATS</span>` : ""}
       </div>
@@ -1278,6 +1289,7 @@ function render() {
             <div style="display:flex; align-items:center; gap:5px; margin-bottom:2px; flex-wrap:wrap;">
               <span class="s-tag gold">#${idx + 1} ${escHtml(item.badge)}</span>
               ${item.bestBook ? `<span class="s-tag cyan">${escHtml(item.bestBook)} ${fmtAmerican(item.bestOdds)}</span>` : ""}
+              ${item.eightyTwoHtml || ""}
             </div>
             <div class="c-name">${escHtml(item.title)}</div>
             <div class="c-meta">${escHtml(item.subtitle)}</div>
@@ -1334,12 +1346,13 @@ function render() {
       const selectedKey = activePropByPlayer[pidStr];
       const focusProp = (selectedKey && [...(p.all_props || []), ...(p.alt_props || [])].find(x => (x.market || x.stat) === selectedKey || x.stat === selectedKey)) || pool[0] || p.best_prop || {};
       const tagsHtml = (p.tags || []).map(t => `<span class="s-tag ${t.includes("DEF") || t.includes("B2B") || t.includes("UNDER") ? "cyan" : ""}">${escHtml(t)}</span>`).join("");
+      const eightyTwoTag = get82GamesBadgeHtml(p);
 
       return `<article class="card ${inSlip ? "in-slip" : ""}">
         <div class="c-head">
           <div>
             <div class="c-name">${escHtml(p.player)} <span class="c-meta">• ${escHtml(p.team || "")} vs ${escHtml(p.opponent || "")} (${p.avg_min ?? 30}m)</span></div>
-            ${tagsHtml ? `<div class="sharp-tags">${tagsHtml}</div>` : ""}
+            ${(tagsHtml || eightyTwoTag) ? `<div class="sharp-tags">${tagsHtml}${eightyTwoTag}</div>` : ""}
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <span class="c-meta">O/U ${p.game_total ?? "-"}</span>
@@ -1464,17 +1477,19 @@ async function loadAllData(force = false) {
       }
     }
 
+    const nbaHubTotal = nbaPlayers.length + nbaGames.length;
     setText("ncaaCount", ncaaGames.length);
     setText("bNcaaCount", ncaaGames.length);
     setText("nbaCount", nbaPlayers.length);
     setText("nbaGamesCount", nbaGames.length);
-    setText("nbaHubCount", nbaPlayers.length + nbaGames.length);
-    setText("bNbaCount", nbaPlayers.length + nbaGames.length);
+    setText("nbaTotalCount", nbaHubTotal);
+    setText("nbaHubCount", nbaHubTotal);
+    setText("bNbaCount", nbaHubTotal);
 
     const ts = nbaGames[0]?.generated_at || ncaaGames[0]?.generated_at || nbaPlayers[0]?.generated_at || "Live";
     setText("syncText", anyLoaded ? `Synced • ${formatEasternTimestamp(ts)}` : "Offline cache");
   } catch (e) {
-    console.warn("SimLab fetch warning:", e);
+    console.warn("PickPulse fetch warning:", e);
     setText("syncText", "Offline cache");
   }
 
@@ -1483,7 +1498,7 @@ async function loadAllData(force = false) {
     buildTopParlay();
     if (!openBetsTab) switchHub(activeHub);
   } catch (err) {
-    console.warn("SimLab render warning:", err);
+    console.warn("PickPulse render warning:", err);
   }
 }
 
