@@ -400,6 +400,48 @@
     }
     .prop-grid { grid-template-columns: repeat(2, 1fr); }
 
+    /* Collapsible Card & Stat Category Sections */
+    .prop-collapse { margin-top: 8px; }
+    .prop-collapse > summary {
+      list-style: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--cyan);
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      user-select: none;
+    }
+    .prop-collapse > summary::-webkit-details-marker { display: none; }
+    .prop-collapse .chev-arrow {
+      display: inline-block;
+      transition: transform 0.18s ease;
+    }
+    .prop-collapse[open] .chev-arrow { transform: rotate(180deg); }
+    .prop-collapse-body {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .prop-cat-group {
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+    }
+    .prop-cat-title {
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
     .p-btn {
       background: var(--panel);
       color: var(--text);
