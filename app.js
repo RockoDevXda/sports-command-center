@@ -19,6 +19,14 @@ const SPORTSBOOKS = {
   betr: { name: "Betr Picks", mode: "pickem", web: "https://betr.app/", scheme: "betr://" }
 };
 
+const PROP_CATEGORY_ORDER = [
+  { stat: "PTS", label: "Points" },
+  { stat: "AST", label: "Assists" },
+  { stat: "REB", label: "Rebounds" },
+  { stat: "3PM", label: "3-Pointers" },
+  { stat: "PRA", label: "PRA" }
+];
+
 let activeHub = "ev"; // "ev" | "nba" | "ncaa" | "bets"
 let nbaSubView = "props"; // "props" | "games" | "recap"
 let ncaaSubView = "games"; // "games" | "recap"
@@ -623,7 +631,7 @@ function buildEvBoard() {
         const bookSnippet = m.best_book ? ` • Best: ${m.best_book} ${fmtAmerican(bestOdds)}` : "";
         const nvSnippet = m.no_vig_odds ? ` • No-Vig: ${fmtAmerican(m.no_vig_odds)}` : "";
         items.push({
-          key: k, category: "PROPS", badge: "🔥 NBA PROP",
+          key: k, category: "PROPS", stat: m.stat || "PTS", badge: "🔥 NBA PROP",
           title: `${p.player} ${m.market}`,
           subtitle: `${p.team || ""} vs ${p.opponent || ""} • Sim: ${m.proj ?? "-"}${bookSnippet}${nvSnippet}`,
           tags: p.tags || [], eightyTwoHtml: get82GamesBadgeHtml(p), prob: m.prob, evPct, qKellyPct, bestBook: m.best_book || "Consensus", bestOdds, noVigOdds: m.no_vig_odds || null, dots: m.dots || "", gameId: p.game_id
@@ -646,7 +654,7 @@ function buildEvBoard() {
         const bookSnippet = g.best_book ? ` • Best: ${g.best_book} ${fmtAmerican(bestOdds)}` : "";
         const nvSnippet = g.no_vig_odds ? ` • No-Vig: ${fmtAmerican(g.no_vig_odds)}` : "";
         items.push({
-          key: k, category: "NBAGAMES", badge: "🏀 NBA SPREAD",
+          key: k, category: "NBAGAMES", stat: "SPREAD", badge: "🏀 NBA SPREAD",
           title: g.spread_pick,
           subtitle: `${awayLbl} (${g.away_proj ?? "-"}) @ ${homeLbl} (${g.home_proj ?? "-"})${bookSnippet}${nvSnippet}`,
           tags: g.move_badges || [], eightyTwoHtml: get82GamesBadgeHtml(g), prob: g.spread_cover_pct, evPct, qKellyPct, bestBook: g.best_book || "Consensus", bestOdds, noVigOdds: g.no_vig_odds || null, dots: "", gameId: g.id
@@ -665,7 +673,7 @@ function buildEvBoard() {
         const bookSnippet = bestBook ? ` • Best: ${bestBook} ${fmtAmerican(bestOdds)}` : "";
         const nvSnippet = nvOdds ? ` • No-Vig: ${fmtAmerican(nvOdds)}` : "";
         items.push({
-          key: k, category: "NBAGAMES", badge: "🏀 NBA TOTAL",
+          key: k, category: "NBAGAMES", stat: "TOTAL", badge: "🏀 NBA TOTAL",
           title: `${awayLbl}/${homeLbl} ${g.total_pick}`,
           subtitle: `Sim: ${g.total_proj ?? "-"} vs O/U ${g.over_under}${bookSnippet}${nvSnippet}`,
           tags: g.move_badges || [], eightyTwoHtml: get82GamesBadgeHtml(g), prob: g.total_cover_pct, evPct, qKellyPct, bestBook: bestBook || "Consensus", bestOdds, noVigOdds: nvOdds, dots: "", gameId: g.id
@@ -688,7 +696,7 @@ function buildEvBoard() {
         const bookSnippet = g.best_book ? ` • Best: ${g.best_book} ${fmtAmerican(spOdds)}` : "";
         const nvSnippet = g.no_vig_odds ? ` • No-Vig: ${fmtAmerican(g.no_vig_odds)}` : "";
         items.push({
-          key: k, category: "NCAA", badge: "🎓 NCAA ATS",
+          key: k, category: "NCAA", stat: "SPREAD", badge: "🎓 NCAA ATS",
           title: g.spread_pick,
           subtitle: `${awayLbl} (${g.away_proj ?? "-"}) @ ${homeLbl} (${g.home_proj ?? "-"})${bookSnippet}${nvSnippet}`,
           tags: g.move_badges || [], eightyTwoHtml: "", prob: g.spread_cover_pct, evPct, qKellyPct, bestBook: g.best_book || "Consensus", bestOdds: spOdds, noVigOdds: g.no_vig_odds || null, dots: "", gameId: g.id
@@ -707,7 +715,7 @@ function buildEvBoard() {
         const bookSnippet = totBook ? ` • Best: ${totBook} ${fmtAmerican(totOdds)}` : "";
         const nvSnippet = nvOdds ? ` • No-Vig: ${fmtAmerican(nvOdds)}` : "";
         items.push({
-          key: k, category: "NCAA", badge: "🎓 NCAA TOTAL",
+          key: k, category: "NCAA", stat: "TOTAL", badge: "🎓 NCAA TOTAL",
           title: `${awayLbl}/${homeLbl} ${g.total_pick}`,
           subtitle: `Sim: ${g.total_proj ?? "-"} vs O/U ${g.over_under}${bookSnippet}${nvSnippet}`,
           tags: g.move_badges || [], eightyTwoHtml: "", prob: g.total_cover_pct, evPct, qKellyPct, bestBook: totBook || "Consensus", bestOdds: totOdds, noVigOdds: nvOdds, dots: "", gameId: g.id
@@ -1224,6 +1232,7 @@ function renderGameCards(gamesList, prefix, sportTag, activeSubFilter, q, filter
     const moveTags = (g.move_badges || []).map(b => `<span class="s-tag ${b.includes("B2B") ? "" : "cyan"}">${escHtml(b)}</span>`).join("");
     const eightyTwoTag = get82GamesBadgeHtml(g);
     const bookTag = g.best_book ? `<span class="s-tag gold">Best: ${escHtml(g.best_book)} ${fmtAmerican(spOdds)}${g.no_vig_odds ? ` • NV ${fmtAmerican(g.no_vig_odds)}` : ""}</span>` : "";
+    const openGame = (atsSel || totSel || mlSel) || ["TOTALS", "SPREADS", "MOVES", "B2B"].includes(activeSubFilter);
 
     return `<article class="card ${(atsSel || totSel || mlSel) ? "in-slip" : ""}">
       <div class="c-head">
@@ -1239,12 +1248,76 @@ function renderGameCards(gamesList, prefix, sportTag, activeSubFilter, q, filter
         <span><strong>${escHtml(awayLbl)}</strong> ${g.away_proj ?? "-"} • <strong>${escHtml(homeLbl)}</strong> ${g.home_proj ?? "-"}</span>
         <span style="color:var(--cyan); font-weight:700;">Tot: ${simTotal}</span>
       </div>
-      <div class="ncaa-grid">
-        ${g.has_line && g.spread_pick ? `<button class="p-btn ${atsSel ? "selected" : ""} ${(g.spread_cover_pct || 0) >= 58 ? "hot" : ""}" data-key="${escHtml(atsKey)}" onclick="toggleSlipByKey(this.dataset.key)"><span>${escHtml(g.spread_pick)}</span><span class="prob-val">${g.spread_cover_pct ?? 50}%</span></button>` : `<button class="p-btn" disabled><span>No Line</span></button>`}
-        ${g.has_total && g.total_pick ? `<button class="p-btn ${totSel ? "selected" : ""} ${(g.total_cover_pct || 0) >= 58 ? "hot" : ""}" data-key="${escHtml(totKey)}" onclick="toggleSlipByKey(this.dataset.key)"><span>${escHtml(g.total_pick)}</span><span class="prob-val">${g.total_cover_pct ?? 50}%</span></button>` : `<button class="p-btn" disabled><span>No O/U</span></button>`}
-        <button class="p-btn ${mlSel ? "selected" : ""} ${(g.favored_prob || 0) >= 70 ? "hot" : ""}" data-key="${escHtml(mlKey)}" onclick="toggleSlipByKey(this.dataset.key)"><span>${escHtml(g.favored_team || homeLbl)} ML</span><span class="prob-val">${g.favored_prob ?? 50}%</span></button>
-      </div>
+      <details class="prop-collapse" ${openGame ? "open" : ""}>
+        <summary><span>Lines & Markets</span><span class="chev-arrow">▾</span></summary>
+        <div class="prop-collapse-body">
+          <div class="prop-cat-group">
+            <div class="prop-cat-title">Spread & Moneyline</div>
+            <div class="ncaa-grid" style="grid-template-columns: repeat(2, 1fr);">
+              ${g.has_line && g.spread_pick ? `<button class="p-btn ${atsSel ? "selected" : ""} ${(g.spread_cover_pct || 0) >= 58 ? "hot" : ""}" data-key="${escHtml(atsKey)}" onclick="toggleSlipByKey(this.dataset.key)"><span>${escHtml(g.spread_pick)}</span><span class="prob-val">${g.spread_cover_pct ?? 50}%</span></button>` : `<button class="p-btn" disabled><span>No Line</span></button>`}
+              <button class="p-btn ${mlSel ? "selected" : ""} ${(g.favored_prob || 0) >= 70 ? "hot" : ""}" data-key="${escHtml(mlKey)}" onclick="toggleSlipByKey(this.dataset.key)"><span>${escHtml(g.favored_team || homeLbl)} ML</span><span class="prob-val">${g.favored_prob ?? 50}%</span></button>
+            </div>
+          </div>
+          <div class="prop-cat-group">
+            <div class="prop-cat-title">Game Total (O/U)</div>
+            <div class="ncaa-grid" style="grid-template-columns: 1fr;">
+              ${g.has_total && g.total_pick ? `<button class="p-btn ${totSel ? "selected" : ""} ${(g.total_cover_pct || 0) >= 58 ? "hot" : ""}" data-key="${escHtml(totKey)}" onclick="toggleSlipByKey(this.dataset.key)"><span>${escHtml(g.total_pick)}</span><span class="prob-val">${g.total_cover_pct ?? 50}%</span></button>` : `<button class="p-btn" disabled><span>No O/U</span></button>`}
+            </div>
+          </div>
+        </div>
+      </details>
     </article>`;
+  }).join("");
+}
+
+function renderPropButtonHtml(p, pidStr, m, isAlt) {
+  const side = m.side || "O";
+  const bestOdds = m.best_odds !== undefined && m.best_odds !== null ? m.best_odds : (isAlt && m.fair_odds ? m.fair_odds : -110);
+  const k = `nba-${pidStr}-${m.stat || "PROP"}-${side}-${m.line || 0}`;
+  registerPick(k, `${p.player} ${m.market}`, m.prob, {
+    sport: "nba", gameId: p.game_id, playerId: p.id, playerName: p.player,
+    awayShort: p.opponent || "", homeShort: p.team || "",
+    stat: m.stat || "PTS", side, line: m.line, isAlt, fairOdds: m.fair_odds, marketKey: m.market,
+    bestBook: m.best_book || "", bestOdds, noVigOdds: m.no_vig_odds || null
+  });
+  const sel = slip.some(s => s.key === k), hot = (m.prob || 0) >= 60;
+  const bookSub = m.best_book ? ` • ${m.best_book} ${fmtAmerican(bestOdds)}` : (isAlt && m.fair_odds ? ` • ${m.fair_odds}` : "");
+  const nvSub = m.no_vig_odds ? `NV ${fmtAmerican(m.no_vig_odds)}` : (m.hit_str || "");
+  return `<button class="p-btn ${sel ? "selected" : ""} ${hot ? "hot" : ""} ${isAlt ? "alt-btn" : ""}" data-key="${escHtml(k)}" onclick="toggleSlipByKey(this.dataset.key)">
+    <div>
+      <span>${escHtml(m.market)}</span>
+      <span class="sim-hint">Sim: ${m.proj ?? "-"}${escHtml(bookSub)}</span>
+    </div>
+    <div class="prob-val">
+      <span>${m.prob ?? 50}%</span>
+      ${nvSub ? `<span class="hit-mini">${escHtml(nvSub)}</span>` : ""}
+    </div>
+  </button>`;
+}
+
+function renderGroupedPropsSections(p, pidStr, pool, isAlt) {
+  const buckets = new Map();
+  for (const m of pool) {
+    const st = (m.stat || "OTHER").toUpperCase();
+    if (!buckets.has(st)) buckets.set(st, []);
+    buckets.get(st).push(m);
+  }
+
+  const orderedStats = PROP_CATEGORY_ORDER.map(c => c.stat).filter(st => buckets.has(st));
+  for (const st of buckets.keys()) {
+    if (!orderedStats.includes(st)) orderedStats.push(st);
+  }
+
+  return orderedStats.map(st => {
+    const catMeta = PROP_CATEGORY_ORDER.find(c => c.stat === st);
+    const catLabel = catMeta ? catMeta.label : st;
+    const items = buckets.get(st) || [];
+    return `<div class="prop-cat-group">
+      <div class="prop-cat-title">${escHtml(catLabel)} (${items.length})</div>
+      <div class="prop-grid" style="${items.length === 1 ? "grid-template-columns:1fr;" : ""}">
+        ${items.map(m => renderPropButtonHtml(p, pidStr, m, isAlt)).join("")}
+      </div>
+    </div>`;
   }).join("");
 }
 
@@ -1299,12 +1372,17 @@ function render() {
             ${sel ? "✓ In Slip" : "+ Add"}
           </button>
         </div>
-        ${item.dots ? `<div class="streak-bar"><span>Last-10 Hit Form</span>${renderDots(item.dots)}</div>` : ""}
-        <div class="ev-metrics">
-          <div><div class="ev-m-lbl">Sim Win %</div><div class="ev-m-val" style="color:#fff;">${item.prob}%</div></div>
-          <div><div class="ev-m-lbl">${escHtml(oddsLbl)}</div><div class="ev-m-val" style="color:var(--emerald);">+${item.evPct}%</div></div>
-          <div><div class="ev-m-lbl">1/4 Kelly</div><div class="ev-m-val" style="color:var(--cyan);">$${kellyDollar} (${item.qKellyPct}%)</div></div>
-        </div>
+        <details class="prop-collapse" ${sel ? "open" : ""}>
+          <summary><span>${escHtml(item.stat || item.category || "EDGE")} Details</span><span class="chev-arrow">▾</span></summary>
+          <div class="prop-collapse-body">
+            ${item.dots ? `<div class="streak-bar"><span>Last-10 Hit Form</span>${renderDots(item.dots)}</div>` : ""}
+            <div class="ev-metrics">
+              <div><div class="ev-m-lbl">Sim Win %</div><div class="ev-m-val" style="color:#fff;">${item.prob}%</div></div>
+              <div><div class="ev-m-lbl">${escHtml(oddsLbl)}</div><div class="ev-m-val" style="color:var(--emerald);">+${item.evPct}%</div></div>
+              <div><div class="ev-m-lbl">1/4 Kelly</div><div class="ev-m-val" style="color:var(--cyan);">$${kellyDollar} (${item.qKellyPct}%)</div></div>
+            </div>
+          </div>
+        </details>
       </article>`;
     }).join("");
     return;
@@ -1339,7 +1417,8 @@ function render() {
       const inSlip = slip.some(s => s.key.startsWith(`nba-${pidStr}`));
 
       let pool = Array.isArray(p.all_props) ? p.all_props : [];
-      if (subFilter === "ALTS") pool = Array.isArray(p.alt_props) ? p.alt_props : [];
+      const isAltView = subFilter === "ALTS";
+      if (isAltView) pool = Array.isArray(p.alt_props) ? p.alt_props : [];
       else if (subFilter === "UNDERS") pool = pool.filter(m => m.side === "U");
       else if (["PTS", "REB", "AST", "PRA"].includes(subFilter)) pool = pool.filter(m => m.stat === subFilter);
 
@@ -1347,6 +1426,7 @@ function render() {
       const focusProp = (selectedKey && [...(p.all_props || []), ...(p.alt_props || [])].find(x => (x.market || x.stat) === selectedKey || x.stat === selectedKey)) || pool[0] || p.best_prop || {};
       const tagsHtml = (p.tags || []).map(t => `<span class="s-tag ${t.includes("DEF") || t.includes("B2B") || t.includes("UNDER") ? "cyan" : ""}">${escHtml(t)}</span>`).join("");
       const eightyTwoTag = get82GamesBadgeHtml(p);
+      const shouldOpenByDefault = inSlip || Boolean(q) || ["PTS", "REB", "AST", "PRA", "UNDERS", "ALTS"].includes(subFilter);
 
       return `<article class="card ${inSlip ? "in-slip" : ""}">
         <div class="c-head">
@@ -1360,33 +1440,12 @@ function render() {
           </div>
         </div>
         ${focusProp.dots ? `<div class="streak-bar"><span><strong>${escHtml(focusProp.market || "")}</strong> Recent Form: <strong style="color:var(--emerald);">${escHtml(focusProp.hit_str || "")}</strong></span>${renderDots(focusProp.dots)}</div>` : ""}
-        <div class="prop-grid" style="${pool.length === 1 ? "grid-template-columns:1fr;" : ""}">
-          ${pool.map(m => {
-            const side = m.side || "O";
-            const isAlt = Boolean(m.is_alt || subFilter === "ALTS");
-            const bestOdds = m.best_odds !== undefined && m.best_odds !== null ? m.best_odds : (isAlt && m.fair_odds ? m.fair_odds : -110);
-            const k = `nba-${pidStr}-${m.stat || "PROP"}-${side}-${m.line || 0}`;
-            registerPick(k, `${p.player} ${m.market}`, m.prob, {
-              sport: "nba", gameId: p.game_id, playerId: p.id, playerName: p.player,
-              awayShort: p.opponent || "", homeShort: p.team || "",
-              stat: m.stat || "PTS", side, line: m.line, isAlt, fairOdds: m.fair_odds, marketKey: m.market,
-              bestBook: m.best_book || "", bestOdds, noVigOdds: m.no_vig_odds || null
-            });
-            const sel = slip.some(s => s.key === k), hot = (m.prob || 0) >= 60;
-            const bookSub = m.best_book ? ` • ${m.best_book} ${fmtAmerican(bestOdds)}` : (isAlt && m.fair_odds ? ` • ${m.fair_odds}` : "");
-            const nvSub = m.no_vig_odds ? `NV ${fmtAmerican(m.no_vig_odds)}` : (m.hit_str || "");
-            return `<button class="p-btn ${sel ? "selected" : ""} ${hot ? "hot" : ""} ${isAlt ? "alt-btn" : ""}" data-key="${escHtml(k)}" onclick="toggleSlipByKey(this.dataset.key)">
-              <div>
-                <span>${escHtml(m.market)}</span>
-                <span class="sim-hint">Sim: ${m.proj ?? "-"}${escHtml(bookSub)}</span>
-              </div>
-              <div class="prob-val">
-                <span>${m.prob ?? 50}%</span>
-                ${nvSub ? `<span class="hit-mini">${escHtml(nvSub)}</span>` : ""}
-              </div>
-            </button>`;
-          }).join("")}
-        </div>
+        <details class="prop-collapse" ${shouldOpenByDefault ? "open" : ""}>
+          <summary><span>${pool.length} Props</span><span class="chev-arrow">▾</span></summary>
+          <div class="prop-collapse-body">
+            ${renderGroupedPropsSections(p, pidStr, pool, isAltView)}
+          </div>
+        </details>
       </article>`;
     }).join("");
     return;
