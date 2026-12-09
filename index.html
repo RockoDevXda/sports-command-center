@@ -452,6 +452,101 @@
       );
     }
 
+    /* Structured Recap Layout */
+    .recap-shell { display: flex; flex-direction: column; gap: 10px; }
+    .recap-notice {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.73rem;
+      color: var(--sub);
+      line-height: 1.45;
+    }
+    .recap-notice strong { color: #fff; }
+    .recap-mkt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .recap-mkt-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .recap-mkt-title { font-size: 0.82rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .recap-mkt-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .recap-m-lbl { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .recap-m-val { font-size: 0.84rem; font-weight: 800; margin-top: 1px; }
+    .recap-mkt-foot { font-size: 0.68rem; color: var(--sub); }
+    .recap-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    .seg-group { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 2px; }
+    .seg-btn {
+      background: transparent;
+      color: var(--sub);
+      border: none;
+      border-radius: 5px;
+      padding: 4px 9px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--cyan); color: #03131f; }
+    .recap-table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    table.recap-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+    }
+    table.recap-table th {
+      text-align: left;
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--panel);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.recap-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.55);
+      vertical-align: middle;
+    }
+    table.recap-table tr:last-child td { border-bottom: none; }
+    .res-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.67rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .res-pill.hit { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .res-pill.miss { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+
     .parlay-banner {
       display: flex;
       justify-content: space-between;
@@ -505,14 +600,6 @@
       padding: 11px 12px;
     }
     .card.in-slip { border-color: var(--cyan); }
-    .recap-card.hit {
-      border-left: 4px solid #10b981;
-      background: rgba(16, 185, 129, 0.08);
-    }
-    .recap-card.miss {
-      border-left: 4px solid #ef4444;
-      background: rgba(239, 68, 68, 0.08);
-    }
 
     .c-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .c-name { font-size: 0.9rem; font-weight: 800; color: #fff; }
@@ -964,6 +1051,7 @@
           </div>
         </div>
 
+        <div id="recapWorkspace" class="recap-shell" style="display:none;"></div>
         <main class="list" id="cardsList"></main>
         <button class="load-more-btn" id="loadMoreBtn" style="display:none;" onclick="showMore()">Show More Results</button>
       </div>
