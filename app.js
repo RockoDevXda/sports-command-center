@@ -1419,7 +1419,7 @@ function renderGameCards(gamesList, prefix, sportTag, activeSubFilter, q, filter
 
     const atsSel = slip.some(s => s.key === atsKey), totSel = slip.some(s => s.key === totKey), mlSel = slip.some(s => s.key === mlKey);
     const simTotal = g.total_proj ?? +((parseFloat(g.away_proj) || 0) + (parseFloat(g.home_proj) || 0)).toFixed(1);
-    const moveTags = (g.move_badges || []).map(b => `<span class="s-tag ${b.includes("B2B") ? "" : "cyan"}">${escHtml(b)}</span>`).join("");
+    const moveTags = (g.move_badges || []).slice(0, 2).map(b => `<span class="s-tag ${b.includes("B2B") ? "" : "cyan"}">${escHtml(b)}</span>`).join("");
     const eightyTwoTag = get82GamesBadgeHtml(g);
     const bookTag = g.best_book ? `<span class="s-tag gold">Best: ${escHtml(g.best_book)} ${fmtAmerican(spOdds)}${g.no_vig_odds ? ` • NV ${fmtAmerican(g.no_vig_odds)}` : ""}</span>` : "";
     const openGame = (atsSel || totSel || mlSel) || ["TOTALS", "SPREADS", "MOVES", "B2B"].includes(activeSubFilter);
@@ -1546,7 +1546,7 @@ function render() {
     listEl.innerHTML = slice.map((item, idx) => {
       const sel = slip.some(s => s.key === item.key);
       const kellyDollar = Math.max(1, Math.round(bankroll * (item.qKellyPct / 100)));
-      const tagsHtml = (item.tags || []).slice(0, 3).map(t => `<span class="s-tag ${t.includes("DEF") || t.includes("B2B") || t.includes("UNDER") ? "cyan" : ""}">${escHtml(t)}</span>`).join("");
+      const tagsHtml = (item.tags || []).slice(0, 2).map(t => `<span class="s-tag ${t.includes("DEF") || t.includes("B2B") || t.includes("UNDER") ? "cyan" : ""}">${escHtml(t)}</span>`).join("");
       const oddsLbl = `+EV (${fmtAmerican(item.bestOdds)})`;
       const mmBar = renderModelMarketBar(item.modelVal, item.marketVal, "Model vs Market");
 
@@ -1623,7 +1623,7 @@ function render() {
       const focusOdds = focusProp.best_odds !== undefined && focusProp.best_odds !== null ? focusProp.best_odds : -110;
       const focusEv = calcEvAndQuarterKelly(focusProp.prob || 50, americanToDecimal(focusOdds)).evPct;
       const focusQual = isBetQualified(focusEv, focusProp.prob || 50);
-      const tagsHtml = (p.tags || []).map(t => `<span class="s-tag ${t.includes("DEF") || t.includes("B2B") || t.includes("UNDER") ? "cyan" : ""}">${escHtml(t)}</span>`).join("");
+      const tagsHtml = (p.tags || []).slice(0, 2).map(t => `<span class="s-tag ${t.includes("DEF") || t.includes("B2B") || t.includes("UNDER") ? "cyan" : ""}">${escHtml(t)}</span>`).join("");
       const eightyTwoTag = get82GamesBadgeHtml(p);
       const shouldOpenByDefault = inSlip || Boolean(q) || ["PTS", "REB", "AST", "PRA", "UNDERS", "ALTS"].includes(subFilter);
       const mmBar = renderModelMarketBar(focusProp.proj, focusProp.line, `${focusProp.market || ""} Model vs Market`);
@@ -1631,19 +1631,20 @@ function render() {
       return `<article class="card ${inSlip ? "in-slip" : ""}">
         <div class="c-head">
           <div>
-            <div class="c-name">${escHtml(p.player)} <span class="c-meta">• ${escHtml(p.team || "")} vs ${escHtml(p.opponent || "")} (${p.avg_min ?? 30}m)</span></div>
-            ${(tagsHtml || eightyTwoTag || focusQual) ? `<div class="sharp-tags">${focusQual ? `<span class="s-tag qual">★ BET QUALIFIED</span>` : ""}${tagsHtml}${eightyTwoTag}</div>` : ""}
+            <div class="c-name">${escHtml(p.player)}</div>
+            <div class="c-meta">${escHtml(p.team || "")} vs ${escHtml(p.opponent || "")} • ${p.avg_min ?? 30}m • O/U ${p.game_total ?? "-"}</div>
+            ${(tagsHtml || eightyTwoTag || focusQual) ? `<div class="sharp-tags">${focusQual ? `<span class="s-tag qual">★ QUALIFIED</span>` : ""}${tagsHtml}${eightyTwoTag}</div>` : ""}
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
-            <span class="c-meta">O/U ${p.game_total ?? "-"}</span>
+            ${focusProp.prob ? `<span class="edge-tag">${focusProp.prob}%</span>` : ""}
             <button class="btn-sm" style="padding:2px 6px; font-size:0.75rem; border-color:${isWatched ? "var(--orange)" : "var(--border)"}; color:${isWatched ? "var(--orange)" : "var(--muted)"};" onclick="toggleWatch('${escHtml(pidStr)}', event)">${isWatched ? "★" : "☆"}</button>
           </div>
         </div>
         ${mmBar}
-        ${focusProp.dots ? `<div class="streak-bar"><span><strong>${escHtml(focusProp.market || "")}</strong> Recent Form: <strong style="color:var(--emerald);">${escHtml(focusProp.hit_str || "")}</strong></span>${renderDots(focusProp.dots)}</div>` : ""}
         <details class="prop-collapse" ${shouldOpenByDefault ? "open" : ""}>
-          <summary><span>${pool.length} Props</span><span class="chev-arrow">▾</span></summary>
+          <summary><span>${pool.length} Props • ${escHtml(focusProp.market || "Top Edge")}</span><span class="chev-arrow">▾</span></summary>
           <div class="prop-collapse-body">
+            ${focusProp.dots ? `<div class="streak-bar"><span>Recent Form: <strong style="color:var(--emerald);">${escHtml(focusProp.hit_str || "")}</strong></span>${renderDots(focusProp.dots)}</div>` : ""}
             ${renderGroupedPropsSections(p, pidStr, pool, isAltView)}
           </div>
         </details>
