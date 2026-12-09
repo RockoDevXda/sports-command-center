@@ -116,6 +116,8 @@ function renderModelMarketBar(modelVal, marketVal, labelText = "Model vs Market"
   const diffVal = +(mVal - kVal).toFixed(1);
   const diffLeft = Math.min(mPct, kPct);
   const diffWidth = Math.max(3, Math.abs(mPct - kPct));
+  const modelZ = mPct < kPct ? 2 : 1;
+  const marketZ = kPct < mPct ? 2 : 1;
 
   return `<div class="mm-box">
     <div class="mm-top">
@@ -124,9 +126,9 @@ function renderModelMarketBar(modelVal, marketVal, labelText = "Model vs Market"
       <span>Gap ${diffVal >= 0 ? "+" : ""}${diffVal}</span>
     </div>
     <div class="mm-track" title="${escHtml(labelText)}">
-      <div class="mm-bar-market" style="width:${kPct}%"></div>
-      <div class="mm-bar-model" style="width:${mPct}%"></div>
-      <div class="mm-bar-diff" style="left:${diffLeft}%; width:${diffWidth}%"></div>
+      <div class="mm-bar-market" style="width:${kPct}%; z-index:${marketZ};"></div>
+      <div class="mm-bar-model" style="width:${mPct}%; z-index:${modelZ};"></div>
+      <div class="mm-bar-diff" style="left:${diffLeft}%; width:${diffWidth}%; z-index:3;"></div>
     </div>
   </div>`;
 }
