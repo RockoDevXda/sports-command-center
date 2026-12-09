@@ -133,6 +133,115 @@ function renderModelMarketBar(modelVal, marketVal, labelText = "Model vs Market"
   </div>`;
 }
 
+function collectTeamProfiles(gamesList) {
+  const map = new Map();
+  for (const g of (Array.isArray(gamesList) ? gamesList : [])) {
+    if (!g) continue;
+    const awayAbbr = g.away_abbr || g.away_short || "";
+    const homeAbbr = g.home_abbr || g.home_short || "";
+    const awayName = g.away_team || awayAbbr;
+    const homeName = g.home_team || homeAbbr;
+    const pace = g.exp_pace ?? "-";
+    const note = g.eighty_two_note || g.eighty_two_tag || "";
+
+    if (awayAbbr && !map.has(awayAbbr)) {
+      map.set(awayAbbr, {
+        abbr: awayAbbr,
+        label: awayName && awayName !== awayAbbr ? `${awayAbbr} (${awayName})` : awayAbbr,
+        projPts: g.away_proj ?? "-",
+        pace,
+        note
+      });
+    }
+    if (homeAbbr && !map.has(homeAbbr)) {
+      map.set(homeAbbr, {
+        abbr: homeAbbr,
+        label: homeName && homeName !== homeAbbr ? `${homeAbbr} (${homeName})` : homeAbbr,
+        projPts: g.home_proj ?? "-",
+        pace,
+        note
+      });
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => a.abbr.localeCompare(b.abbr));
+}
+
+function syncTeamComparisonDropdowns() {
+  const box = document.getElementById("teamCompareBox");
+  const selA = document.getElementById("cmpTeamA");
+  const selB = document.getElementById("cmpTeamB");
+  if (!box || !selA || !selB) return;
+
+  const isRecap = (activeHub === "nba" && nbaSubView === "recap") || (activeHub === "ncaa" && ncaaSubView === "recap");
+  if (isRecap || (activeHub !== "nba" && activeHub !== "ncaa")) {
+    box.style.display = "none";
+    return;
+  }
+
+  const sourceGames = activeHub === "nba" ? nbaGames : ncaaGames;
+  const profiles = collectTeamProfiles(sourceGames);
+  if (profiles.length < 2) {
+    box.style.display = "none";
+    return;
+  }
+
+  box.style.display = "block";
+  const prevA = selA.value;
+  const prevB = selB.value;
+
+  const optsHtml = profiles.map(t => `<option value="${escHtml(t.abbr)}">${escHtml(t.label)}</option>`).join("");
+  selA.innerHTML = optsHtml;
+  selB.innerHTML = optsHtml;
+
+  selA.value = profiles.some(t => t.abbr === prevA) ? prevA : profiles[0].abbr;
+  selB.value = profiles.some(t => t.abbr === prevB && t.abbr !== selA.value)
+    ? prevB
+    : (profiles.find(t => t.abbr !== selA.value)?.abbr || profiles[1].abbr);
+
+  renderTeamComparison();
+}
+
+function renderTeamComparison() {
+  const outEl = document.getElementById("cmpOutput");
+  const selA = document.getElementById("cmpTeamA");
+  const selB = document.getElementById("cmpTeamB");
+  if (!outEl || !selA || !selB) return;
+
+  const sourceGames = activeHub === "nba" ? nbaGames : ncaaGames;
+  const profiles = collectTeamProfiles(sourceGames);
+  const a = profiles.find(t => t.abbr === selA.value) || profiles[0];
+  const b = profiles.find(t => t.abbr === selB.value) || profiles[1] || profiles[0];
+  if (!a || !b) return;
+
+  const ptsA = parseFloat(a.projPts);
+  const ptsB = parseFloat(b.projPts);
+  const combinedPts = (!isNaN(ptsA) && !isNaN(ptsB)) ? (ptsA + ptsB).toFixed(1) : "-";
+  const projDiff = (!isNaN(ptsA) && !isNaN(ptsB)) ? `${(ptsA - ptsB) >= 0 ? "+" : ""}${(ptsA - ptsB).toFixed(1)}` : "-";
+
+  outEl.innerHTML = `
+    <div class="cmp-row">
+      <div class="cmp-col-a">${escHtml(a.abbr)}</div>
+      <div class="cmp-col-mid">Matchup</div>
+      <div class="cmp-col-b">${escHtml(b.abbr)}</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-col-a">${escHtml(String(a.projPts))}</div>
+      <div class="cmp-col-mid">Proj Pts (Diff ${escHtml(projDiff)})</div>
+      <div class="cmp-col-b">${escHtml(String(b.projPts))}</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-col-a">${escHtml(String(a.pace))}</div>
+      <div class="cmp-col-mid">Pace (Comb ${escHtml(String(combinedPts))})</div>
+      <div class="cmp-col-b">${escHtml(String(b.pace))}</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-col-a" style="font-size:0.68rem;">${escHtml(a.note || "Base")}</div>
+      <div class="cmp-col-mid">Rating Note</div>
+      <div class="cmp-col-b" style="font-size:0.68rem;">${escHtml(b.note || "Base")}</div>
+    </div>
+  `;
+}
+
 function saveBankrollAndCalc() {
   const br = Math.max(1, parseFloat(document.getElementById("bankrollInput").value) || 500);
   try { localStorage.setItem(BANKROLL_KEY, String(br)); } catch (e) {}
@@ -432,6 +541,7 @@ function switchHub(hub, sub = null) {
   if (ncaaSubTabs) ncaaSubTabs.style.display = activeHub === "ncaa" ? "flex" : "none";
 
   syncHubControlsAndHeader();
+  syncTeamComparisonDropdowns();
 
   if (activeHub === "bets") {
     refreshTrackedBets();
@@ -1646,6 +1756,7 @@ async function loadAllData(force = false) {
   try {
     buildEvBoard();
     buildTopParlay();
+    syncTeamComparisonDropdowns();
     if (!openBetsTab) switchHub(activeHub);
   } catch (err) {
     console.warn("PickPulse render warning:", err);
