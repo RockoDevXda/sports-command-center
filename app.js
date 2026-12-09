@@ -2,6 +2,8 @@ const GITHUB_USER = "RockoDevXda";
 const NCAA_JSON_URL = `https://raw.githubusercontent.com/${GITHUB_USER}/ncaa-sim/main/daily_slate.json`;
 const NBA_JSON_URL = `https://raw.githubusercontent.com/${GITHUB_USER}/nba-props-sim/main/nba_props_slate.json`;
 const NBA_GAMES_JSON_URL = `https://raw.githubusercontent.com/${GITHUB_USER}/nba-props-sim/main/nba_games_slate.json`;
+const NBA_HISTORY_JSON_URL = `https://raw.githubusercontent.com/${GITHUB_USER}/nba-props-sim/main/recap_history.json`;
+const NCAA_HISTORY_JSON_URL = `https://raw.githubusercontent.com/${GITHUB_USER}/ncaa-sim/main/recap_history.json`;
 const STORAGE_KEY = "simlab_tracked_bets_v1";
 const WATCH_KEY = "simlab_watchlist_v1";
 const BANKROLL_KEY = "simlab_bankroll_v1";
@@ -31,10 +33,12 @@ const PROP_CATEGORY_ORDER = [
 let activeHub = "ev"; // "ev" | "nba" | "ncaa" | "bets"
 let nbaSubView = "props"; // "props" | "games" | "recap"
 let ncaaSubView = "games"; // "games" | "recap"
-let recapGroupBy = "type"; // "type" | "game"
+let recapGroupBy = "type"; // "type" | "game" | "date"
+let recapWindow = "ALL"; // "ALL" | "30D" | "7D" | "SLATE"
 let evFilter = "ALL", subFilter = "ALL", nbaGamesFilter = "ALL", ncaaFilter = "ALL", recapOutcomeFilter = "ALL", visibleLimit = 25;
 
 let ncaaGames = [], nbaGames = [], nbaPlayers = [], evBoard = [], recapItems = [], topParlayLegs = [], slip = [], pickRegistry = {};
+let archivedHistory = [];
 let activePropByPlayer = {};
 let openHedgeMap = {};
 let hedgeOddsMap = {};
@@ -588,8 +592,8 @@ function syncHubControlsAndHeader() {
       const chips = document.getElementById("nbaGamesChips");
       if (chips) chips.style.display = "flex";
     } else {
-      setText("hubTitle", "📊 NBA Graded Model Recap");
-      setText("hubSub", "Completed NBA props and game lines graded automatically via ESPN");
+      setText("hubTitle", "📊 NBA Long-Term Model Recap");
+      setText("hubSub", "All-time graded NBA props & game lines tracked across slates");
       const chips = document.getElementById("recapChips");
       if (chips) chips.style.display = "flex";
     }
@@ -603,8 +607,8 @@ function syncHubControlsAndHeader() {
       const chips = document.getElementById("ncaaChips");
       if (chips) chips.style.display = "flex";
     } else {
-      setText("hubTitle", "📊 NCAA Predictions Recap");
-      setText("hubSub", "Completed NCAA spreads & totals graded automatically via ESPN");
+      setText("hubTitle", "📊 NCAA Long-Term Model Recap");
+      setText("hubSub", "All-time graded NCAA spreads & totals tracked across slates");
       const chips = document.getElementById("recapChips");
       if (chips) chips.style.display = "flex";
     }
@@ -643,9 +647,42 @@ function setNbaGamesFilter(val, btn) { nbaGamesFilter = val; visibleLimit = 25; 
 function setNcaaFilter(val, btn) { ncaaFilter = val; visibleLimit = 25; document.querySelectorAll("#ncaaChips .f-chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); render(); }
 function setRecapOutcomeFilter(val, btn) { recapOutcomeFilter = val; visibleLimit = 25; document.querySelectorAll("#recapChips .f-chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); render(); }
 function setRecapGroupBy(mode) { recapGroupBy = mode; render(); }
+function setRecapWindow(winMode) { recapWindow = winMode; render(); }
 function resetAndRender() { visibleLimit = 25; render(); }
 function showMore() { visibleLimit += 25; render(); }
 function registerPick(key, label, prob, meta) { pickRegistry[key] = { key, label, prob, meta }; }
+
+function exportRecapCsv(scopeSport) {
+  const rows = Object.values(cumulativeLedger).filter(item => {
+    if (!item) return false;
+    if (scopeSport === "NCAA") return item.sport === "NCAA";
+    if (scopeSport === "NBA") return item.sport === "NBA" || item.sport === "PROPS";
+    return true;
+  });
+  const header = ["Date", "Sport", "Market", "Qualified", "Selection", "Book", "Odds", "Result", "Units", "EV_Pct", "Final"];
+  const csvLines = [header.join(",")].concat(rows.map(r => [
+    `"${r.dateStr || ""}"`,
+    `"${r.sport || ""}"`,
+    `"${r.marketType || ""}"`,
+    r.qualified ? "YES" : "NO",
+    `"${(r.title || "").replace(/"/g, '""')}"`,
+    `"${(r.book || "").replace(/"/g, '""')}"`,
+    r.oddsAm || -110,
+    r.hit ? "HIT" : "MISS",
+    r.unitDelta ?? 0,
+    r.evPct ?? 0,
+    `"${(r.finalText || "").replace(/"/g, '""')}"`
+  ].join(",")));
+  const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `pickpulse_${scopeSport.toLowerCase()}_recap_ledger.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
 
 function get82GamesBadgeHtml(obj) {
   const raw = obj?.eighty_two_note || obj?.eighty_two_tag || "";
@@ -898,7 +935,11 @@ function buildEvBoard() {
 }
 
 async function gradeSlateRecap() {
-  const dates = getDateWindowStrings();
+  const dates = new Set(getDateWindowStrings());
+  archivedHistory.forEach(h => {
+    if (h?.dateYmd) dates.add(String(h.dateYmd).replace(/-/g, ""));
+  });
+
   const nbaEvents = {}, ncaaEvents = {}, nbaBoxCache = {};
   for (const d of dates) {
     const [nbaRes, ncaaRes] = await Promise.allSettled([
@@ -931,7 +972,8 @@ async function gradeSlateRecap() {
     const aS = parseFloat(awayC?.score || 0), hS = parseFloat(homeC?.score || 0);
     const aAbbr = awayC?.team?.abbreviation || awayLbl;
     const hAbbr = homeC?.team?.abbreviation || homeLbl;
-    const dateLabel = (ev.date || "").slice(5, 10) || "Final";
+    const dateIso = (ev.date || "").slice(0, 10) || new Date().toISOString().slice(0, 10);
+    const dateLabel = dateIso.slice(5, 10);
 
     let hit = false;
     let finalLine = `${aAbbr} ${aS} - ${hAbbr} ${hS} (Final)`;
@@ -953,7 +995,9 @@ async function gradeSlateRecap() {
     const qualified = isBetQualified(evPct, probPct || 55);
     const entry = {
       id: uid,
+      dateIso,
       dateStr: dateLabel,
+      ts: Date.parse(ev.date || "") || Date.now(),
       sport: sportKey,
       marketType: betKind === "total" ? "TOTALS" : "SPREADS",
       gameLabel: `${awayLbl || aAbbr} @ ${homeLbl || hAbbr}`,
@@ -1012,10 +1056,13 @@ async function gradeSlateRecap() {
     const hit = isU ? actual < tgt : actual > tgt;
     const dec = americanToDecimal(bestOdds);
     const qualified = isBetQualified(evPct, m.prob || 55);
-    const dateLabel = (ev.date || "").slice(5, 10) || "Final";
+    const dateIso = (ev.date || "").slice(0, 10) || new Date().toISOString().slice(0, 10);
+    const dateLabel = dateIso.slice(5, 10);
     const entry = {
       id: uid,
+      dateIso,
       dateStr: dateLabel,
+      ts: Date.parse(ev.date || "") || Date.now(),
       sport: "PROPS",
       marketType: "PROPS",
       gameLabel: `${p.opponent || ""} @ ${p.team || ""}`,
@@ -1032,6 +1079,12 @@ async function gradeSlateRecap() {
     };
     graded.push(entry);
     cumulativeLedger[uid] = entry;
+  }
+
+  for (const h of archivedHistory) {
+    if (h?.id && !cumulativeLedger[h.id] && typeof h.hit === "boolean") {
+      cumulativeLedger[h.id] = h;
+    }
   }
 
   persistCumulativeLedger();
@@ -1055,10 +1108,19 @@ function renderScopedRecap(scopeSport) {
     return true;
   };
 
-  const allScopedLedger = Object.values(cumulativeLedger).filter(matchesScope);
-  const filtered = recapItems.filter(item => {
-    if (!matchesScope(item)) return false;
-    if (q && !item.title.toLowerCase().includes(q) && !item.finalText.toLowerCase().includes(q)) return false;
+  const nowMs = Date.now();
+  const cutoffMs = recapWindow === "7D" ? (nowMs - 7 * 86400000) : (recapWindow === "30D" ? (nowMs - 30 * 86400000) : 0);
+
+  const allScopedLedger = Object.values(cumulativeLedger)
+    .filter(matchesScope)
+    .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+  const baseSource = recapWindow === "SLATE"
+    ? recapItems.filter(matchesScope)
+    : allScopedLedger.filter(item => !cutoffMs || !item.ts || item.ts >= cutoffMs);
+
+  const filtered = baseSource.filter(item => {
+    if (q && !(item.title || "").toLowerCase().includes(q) && !(item.finalText || "").toLowerCase().includes(q) && !(item.gameLabel || "").toLowerCase().includes(q)) return false;
     if (recapOutcomeFilter === "QUAL" && !item.qualified) return false;
     if (recapOutcomeFilter === "HIT" && !item.hit) return false;
     if (recapOutcomeFilter === "MISS" && item.hit) return false;
@@ -1066,7 +1128,7 @@ function renderScopedRecap(scopeSport) {
   });
 
   const makeMktSummary = (mktKey, titleText) => {
-    const rows = allScopedLedger.filter(x => (x.marketType || "SPREADS") === mktKey);
+    const rows = baseSource.filter(x => (x.marketType || "SPREADS") === mktKey);
     const w = rows.filter(x => x.hit).length;
     const l = rows.length - w;
     const units = rows.reduce((s, x) => s + (parseFloat(x.unitDelta) || 0), 0);
@@ -1097,29 +1159,43 @@ function renderScopedRecap(scopeSport) {
       </div>`;
 
   const noticeHtml = `<div class="recap-notice">
-    <strong>Research results, not actual wagers.</strong> Selections reflect model edges graded against final ESPN scores using flat one-unit stakes. Each market stands alone and is not summed across markets.
+    <strong>Long-term model ledger (${allScopedLedger.length} total graded picks saved).</strong> Selections reflect model edges graded against final ESPN scores using flat one-unit stakes. Each market stands alone and is not summed across markets.
   </div>`;
 
   const toolbarHtml = `<div class="recap-toolbar">
-    <div style="display:flex; align-items:center; gap:8px;">
-      <span style="font-size:0.7rem; font-weight:800; color:var(--muted);">Group by</span>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span style="font-size:0.7rem; font-weight:800; color:var(--muted);">Range</span>
+      <div class="seg-group">
+        <button class="seg-btn ${recapWindow === "ALL" ? "active" : ""}" onclick="setRecapWindow('ALL')">All-Time</button>
+        <button class="seg-btn ${recapWindow === "30D" ? "active" : ""}" onclick="setRecapWindow('30D')">30D</button>
+        <button class="seg-btn ${recapWindow === "7D" ? "active" : ""}" onclick="setRecapWindow('7D')">7D</button>
+        <button class="seg-btn ${recapWindow === "SLATE" ? "active" : ""}" onclick="setRecapWindow('SLATE')">Slate</button>
+      </div>
+      <span style="font-size:0.7rem; font-weight:800; color:var(--muted); margin-left:4px;">Group</span>
       <div class="seg-group">
         <button class="seg-btn ${recapGroupBy === "type" ? "active" : ""}" onclick="setRecapGroupBy('type')">Bet type</button>
         <button class="seg-btn ${recapGroupBy === "game" ? "active" : ""}" onclick="setRecapGroupBy('game')">Game</button>
+        <button class="seg-btn ${recapGroupBy === "date" ? "active" : ""}" onclick="setRecapGroupBy('date')">Date</button>
       </div>
     </div>
-    <span style="font-size:0.72rem; color:var(--sub);">${filtered.length} graded rows shown</span>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:0.72rem; color:var(--sub);">${filtered.length} rows</span>
+      <button class="btn-sm" style="padding:3px 8px; font-size:0.68rem;" onclick="exportRecapCsv('${escHtml(scopeSport)}')">⬇ CSV</button>
+    </div>
   </div>`;
 
   if (!filtered.length) {
     recapEl.style.display = "flex";
-    recapEl.innerHTML = noticeHtml + mktCardsHtml + toolbarHtml + `<div class="card" style="text-align:center; padding:18px;"><div style="font-size:0.86rem; font-weight:800;">No Finalized Picks Match This Filter Yet</div><div style="font-size:0.73rem; color:var(--sub); margin-top:3px;">Completed games automatically grade into your ledger once ESPN posts final box scores.</div></div>`;
+    recapEl.innerHTML = noticeHtml + mktCardsHtml + toolbarHtml + `<div class="card" style="text-align:center; padding:18px;"><div style="font-size:0.86rem; font-weight:800;">No Finalized Picks Match This Range Yet</div><div style="font-size:0.73rem; color:var(--sub); margin-top:3px;">Completed games automatically grade into your persistent ledger once ESPN posts final box scores.</div></div>`;
     return;
   }
 
-  const orderedRows = recapGroupBy === "game"
-    ? [...filtered].sort((a, b) => String(a.gameLabel || "").localeCompare(String(b.gameLabel || "")))
-    : filtered;
+  let orderedRows = [...filtered];
+  if (recapGroupBy === "game") {
+    orderedRows.sort((a, b) => String(a.gameLabel || "").localeCompare(String(b.gameLabel || "")));
+  } else if (recapGroupBy === "date") {
+    orderedRows.sort((a, b) => String(b.dateIso || b.dateStr || "").localeCompare(String(a.dateIso || a.dateStr || "")));
+  }
 
   const tableRowsHtml = orderedRows.map(item => {
     const uColor = item.unitDelta >= 0 ? "var(--emerald)" : "var(--danger)";
@@ -1771,10 +1847,12 @@ async function loadAllData(force = false) {
   let anyLoaded = false;
 
   try {
-    const [ncaaRes, nbaRes, nbaGamesRes] = await Promise.allSettled([
+    const [ncaaRes, nbaRes, nbaGamesRes, nbaHistRes, ncaaHistRes] = await Promise.allSettled([
       fetch(NCAA_JSON_URL + bust),
       fetch(NBA_JSON_URL + bust),
-      fetch(NBA_GAMES_JSON_URL + bust)
+      fetch(NBA_GAMES_JSON_URL + bust),
+      fetch(NBA_HISTORY_JSON_URL + bust),
+      fetch(NCAA_HISTORY_JSON_URL + bust)
     ]);
 
     if (ncaaRes.status === "fulfilled" && ncaaRes.value.ok) {
@@ -1805,6 +1883,17 @@ async function loadAllData(force = false) {
         anyLoaded = true;
       }
     }
+
+    const histMerged = [];
+    if (nbaHistRes.status === "fulfilled" && nbaHistRes.value.ok) {
+      const d = await nbaHistRes.value.json();
+      if (Array.isArray(d)) histMerged.push(...d);
+    }
+    if (ncaaHistRes.status === "fulfilled" && ncaaHistRes.value.ok) {
+      const d = await ncaaHistRes.value.json();
+      if (Array.isArray(d)) histMerged.push(...d);
+    }
+    archivedHistory = histMerged;
 
     const nbaHubTotal = nbaPlayers.length + nbaGames.length;
     setText("ncaaCount", ncaaGames.length);
