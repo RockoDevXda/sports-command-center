@@ -31,6 +31,7 @@ const PROP_CATEGORY_ORDER = [
 let activeHub = "ev"; // "ev" | "nba" | "ncaa" | "bets"
 let nbaSubView = "props"; // "props" | "games" | "recap"
 let ncaaSubView = "games"; // "games" | "recap"
+let recapGroupBy = "type"; // "type" | "game"
 let evFilter = "ALL", subFilter = "ALL", nbaGamesFilter = "ALL", ncaaFilter = "ALL", recapOutcomeFilter = "ALL", visibleLimit = 25;
 
 let ncaaGames = [], nbaGames = [], nbaPlayers = [], evBoard = [], recapItems = [], topParlayLegs = [], slip = [], pickRegistry = {};
@@ -641,6 +642,7 @@ function setSubFilter(val, btn) { subFilter = val; visibleLimit = 25; document.q
 function setNbaGamesFilter(val, btn) { nbaGamesFilter = val; visibleLimit = 25; document.querySelectorAll("#nbaGamesChips .f-chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); render(); }
 function setNcaaFilter(val, btn) { ncaaFilter = val; visibleLimit = 25; document.querySelectorAll("#ncaaChips .f-chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); render(); }
 function setRecapOutcomeFilter(val, btn) { recapOutcomeFilter = val; visibleLimit = 25; document.querySelectorAll("#recapChips .f-chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); render(); }
+function setRecapGroupBy(mode) { recapGroupBy = mode; render(); }
 function resetAndRender() { visibleLimit = 25; render(); }
 function showMore() { visibleLimit += 25; render(); }
 function registerPick(key, label, prob, meta) { pickRegistry[key] = { key, label, prob, meta }; }
@@ -929,19 +931,21 @@ async function gradeSlateRecap() {
     const aS = parseFloat(awayC?.score || 0), hS = parseFloat(homeC?.score || 0);
     const aAbbr = awayC?.team?.abbreviation || awayLbl;
     const hAbbr = homeC?.team?.abbreviation || homeLbl;
+    const dateLabel = (ev.date || "").slice(5, 10) || "Final";
 
     let hit = false;
     let finalLine = `${aAbbr} ${aS} - ${hAbbr} ${hS} (Final)`;
     if (betKind === "total") {
       const comb = aS + hS;
       hit = sideOrPick === "O" ? comb > lineVal : comb < lineVal;
-      finalLine = `${aAbbr} ${aS} - ${hAbbr} ${hS} • Final Tot: ${comb} vs ${lineVal}`;
+      finalLine = `${aAbbr} ${aS} - ${hAbbr} ${hS} • Tot ${comb} vs ${lineVal}`;
     } else if (betKind === "ats") {
       const parts = String(sideOrPick || "").split(" ");
       const ln = parseFloat(parts[parts.length - 1]) || 0;
       const tm = parts.slice(0, -1).join(" ");
       const marg = (tm === homeLbl || tm === hAbbr) ? (hS + ln - aS) : (aS + ln - hS);
       hit = marg > 0;
+      finalLine = `${aAbbr} ${aS} - ${hAbbr} ${hS} (Final)`;
     }
 
     const dec = americanToDecimal(oddsAm || -110);
@@ -949,12 +953,17 @@ async function gradeSlateRecap() {
     const qualified = isBetQualified(evPct, probPct || 55);
     const entry = {
       id: uid,
+      dateStr: dateLabel,
       sport: sportKey,
+      marketType: betKind === "total" ? "TOTALS" : "SPREADS",
+      gameLabel: `${awayLbl || aAbbr} @ ${homeLbl || hAbbr}`,
       badge: sportBadge,
       title: pickTitle,
+      book: g.best_book || "Consensus",
       finalText: finalLine,
       oddsAm: oddsAm || -110,
       probPct: probPct || 55,
+      evPct,
       qualified,
       hit,
       unitDelta
@@ -965,14 +974,14 @@ async function gradeSlateRecap() {
 
   for (const g of (Array.isArray(nbaGames) ? nbaGames : [])) {
     if (!g) continue;
-    if (g.has_line && g.spread_pick) gradeGamePick(g, "NBA", "🏀 NBA ATS", "ats", g.spread_pick, g.home_spread, g.spread_pick, g.best_odds, g.spread_cover_pct);
-    if (g.has_total && g.total_pick) gradeGamePick(g, "NBA", "🏀 NBA TOTAL", "total", `${g.away_abbr || g.away_short}/${g.home_abbr || g.home_short} ${g.total_pick}`, g.over_under, (g.total_pick || "").startsWith("U") ? "U" : "O", g.total_best_odds || g.best_odds, g.total_cover_pct);
+    if (g.has_line && g.spread_pick) gradeGamePick(g, "NBA", "NBA Spread", "ats", g.spread_pick, g.home_spread, g.spread_pick, g.best_odds, g.spread_cover_pct);
+    if (g.has_total && g.total_pick) gradeGamePick(g, "NBA", "NBA Total", "total", `${g.away_abbr || g.away_short}/${g.home_abbr || g.home_short} ${g.total_pick}`, g.over_under, (g.total_pick || "").startsWith("U") ? "U" : "O", g.total_best_odds || g.best_odds, g.total_cover_pct);
   }
 
   for (const g of (Array.isArray(ncaaGames) ? ncaaGames : [])) {
     if (!g || g.verified_d1 === false) continue;
-    if (g.has_line && g.spread_pick) gradeGamePick(g, "NCAA", "🎓 NCAA ATS", "ats", g.spread_pick, g.home_spread, g.spread_pick, g.best_odds, g.spread_cover_pct);
-    if (g.has_total && g.total_pick) gradeGamePick(g, "NCAA", "🎓 NCAA TOTAL", "total", `${g.away_short || g.away_team}/${g.home_short || g.home_team} ${g.total_pick}`, g.over_under, (g.total_pick || "").startsWith("U") ? "U" : "O", g.total_best_odds || g.best_odds, g.total_cover_pct);
+    if (g.has_line && g.spread_pick) gradeGamePick(g, "NCAA", "NCAA Spread", "ats", g.spread_pick, g.home_spread, g.spread_pick, g.best_odds, g.spread_cover_pct);
+    if (g.has_total && g.total_pick) gradeGamePick(g, "NCAA", "NCAA Total", "total", `${g.away_short || g.away_team}/${g.home_short || g.home_team} ${g.total_pick}`, g.over_under, (g.total_pick || "").startsWith("U") ? "U" : "O", g.total_best_odds || g.best_odds, g.total_cover_pct);
   }
 
   for (const p of (Array.isArray(nbaPlayers) ? nbaPlayers : [])) {
@@ -1003,14 +1012,20 @@ async function gradeSlateRecap() {
     const hit = isU ? actual < tgt : actual > tgt;
     const dec = americanToDecimal(bestOdds);
     const qualified = isBetQualified(evPct, m.prob || 55);
+    const dateLabel = (ev.date || "").slice(5, 10) || "Final";
     const entry = {
       id: uid,
+      dateStr: dateLabel,
       sport: "PROPS",
-      badge: "🔥 NBA PROP",
+      marketType: "PROPS",
+      gameLabel: `${p.opponent || ""} @ ${p.team || ""}`,
+      badge: "NBA Prop",
       title: `${p.player} ${m.market}`,
-      finalText: `Actual: ${actual} ${m.stat || "PTS"} vs Line ${tgt} (Final)`,
+      book: m.best_book || "Consensus",
+      finalText: `Actual ${actual} vs ${tgt} ${m.stat || "PTS"}`,
       oddsAm: bestOdds,
       probPct: m.prob || 55,
+      evPct,
       qualified,
       hit,
       unitDelta: hit ? +(dec - 1).toFixed(2) : -1
@@ -1026,9 +1041,13 @@ async function gradeSlateRecap() {
 
 function renderScopedRecap(scopeSport) {
   const listEl = document.getElementById("cardsList");
+  const recapEl = document.getElementById("recapWorkspace");
   const moreBtn = document.getElementById("loadMoreBtn");
-  const q = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
+  if (listEl) listEl.innerHTML = "";
+  if (moreBtn) moreBtn.style.display = "none";
+  if (!recapEl) return;
 
+  const q = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
   const matchesScope = (item) => {
     if (!item) return false;
     if (scopeSport === "NCAA") return item.sport === "NCAA";
@@ -1037,12 +1056,6 @@ function renderScopedRecap(scopeSport) {
   };
 
   const allScopedLedger = Object.values(cumulativeLedger).filter(matchesScope);
-  const cumHits = allScopedLedger.filter(x => x.hit).length;
-  const cumMisses = allScopedLedger.length - cumHits;
-  const cumUnits = allScopedLedger.reduce((acc, x) => acc + (parseFloat(x.unitDelta) || 0), 0);
-  const cumQual = allScopedLedger.filter(x => x.qualified);
-  const cumQualHits = cumQual.filter(x => x.hit).length;
-
   const filtered = recapItems.filter(item => {
     if (!matchesScope(item)) return false;
     if (q && !item.title.toLowerCase().includes(q) && !item.finalText.toLowerCase().includes(q)) return false;
@@ -1052,50 +1065,101 @@ function renderScopedRecap(scopeSport) {
     return true;
   });
 
-  const hits = filtered.filter(x => x.hit).length;
-  const misses = filtered.length - hits;
-  const pct = filtered.length ? ((hits / filtered.length) * 100).toFixed(1) : "0.0";
-  const netUnits = filtered.reduce((acc, x) => acc + x.unitDelta, 0);
-  const label = scopeSport === "NCAA" ? "🎓 NCAA Predictions" : "🏀 NBA Props & Games";
-
-  const summaryHtml = `<div class="card recap-card ${netUnits >= 0 ? "hit" : "miss"}" style="grid-column:1/-1;">
-    <div class="c-head">
-      <div>
-        <div class="c-name">📊 ${escHtml(label)} Slate • ${hits}W - ${misses}L (${pct}%)</div>
-        <div class="c-meta">Cumulative Ledger: <strong>${cumHits}W-${cumMisses}L</strong> (<strong style="color:${cumUnits >= 0 ? "var(--emerald)" : "var(--danger)"};">${cumUnits >= 0 ? "+" : ""}${cumUnits.toFixed(2)}u</strong>) • ★ Bet Qualified: <strong>${cumQualHits}/${cumQual.length}</strong></div>
+  const makeMktSummary = (mktKey, titleText) => {
+    const rows = allScopedLedger.filter(x => (x.marketType || "SPREADS") === mktKey);
+    const w = rows.filter(x => x.hit).length;
+    const l = rows.length - w;
+    const units = rows.reduce((s, x) => s + (parseFloat(x.unitDelta) || 0), 0);
+    const winPct = rows.length ? ((w / rows.length) * 100).toFixed(1) : "0.0";
+    const roiPct = rows.length ? ((units / rows.length) * 100).toFixed(1) : "0.0";
+    const uColor = units >= 0 ? "var(--emerald)" : "var(--danger)";
+    return `<div class="recap-mkt-card">
+      <div class="recap-mkt-title">${escHtml(titleText)}</div>
+      <div class="recap-mkt-stats">
+        <div><div class="recap-m-lbl">Net units</div><div class="recap-m-val" style="color:${uColor};">${units >= 0 ? "+" : ""}${units.toFixed(2)}u</div></div>
+        <div><div class="recap-m-lbl">Record</div><div class="recap-m-val">${w}-${l}</div></div>
+        <div><div class="recap-m-lbl">Win rate</div><div class="recap-m-val">${winPct}%</div></div>
+        <div><div class="recap-m-lbl">ROI</div><div class="recap-m-val" style="color:${uColor};">${parseFloat(roiPct) >= 0 ? "+" : ""}${roiPct}%</div></div>
       </div>
-      <span class="edge-tag" style="background:${netUnits >= 0 ? "rgba(16,185,129,0.18)" : "rgba(239,68,68,0.18)"}; color:${netUnits >= 0 ? "#10b981" : "#ef4444"};">${netUnits >= 0 ? "+" : ""}${netUnits.toFixed(2)}u</span>
+      <div class="recap-mkt-foot">${rows.length} graded selections • flat 1u stakes</div>
+    </div>`;
+  };
+
+  const mktCardsHtml = scopeSport === "NBA"
+    ? `<div class="recap-mkt-grid">
+        ${makeMktSummary("PROPS", "Player Props")}
+        ${makeMktSummary("SPREADS", "Game Spreads")}
+        ${makeMktSummary("TOTALS", "Game Totals")}
+      </div>`
+    : `<div class="recap-mkt-grid">
+        ${makeMktSummary("SPREADS", "NCAA Spreads")}
+        ${makeMktSummary("TOTALS", "NCAA Totals")}
+      </div>`;
+
+  const noticeHtml = `<div class="recap-notice">
+    <strong>Research results, not actual wagers.</strong> Selections reflect model edges graded against final ESPN scores using flat one-unit stakes. Each market stands alone and is not summed across markets.
+  </div>`;
+
+  const toolbarHtml = `<div class="recap-toolbar">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:0.7rem; font-weight:800; color:var(--muted);">Group by</span>
+      <div class="seg-group">
+        <button class="seg-btn ${recapGroupBy === "type" ? "active" : ""}" onclick="setRecapGroupBy('type')">Bet type</button>
+        <button class="seg-btn ${recapGroupBy === "game" ? "active" : ""}" onclick="setRecapGroupBy('game')">Game</button>
+      </div>
     </div>
+    <span style="font-size:0.72rem; color:var(--sub);">${filtered.length} graded rows shown</span>
   </div>`;
 
   if (!filtered.length) {
-    listEl.innerHTML = summaryHtml + `<div class="card" style="grid-column:1/-1; text-align:center; padding:20px;"><div style="font-size:0.88rem; font-weight:700;">No Finalized ${escHtml(label)} in This Filter Yet</div><div style="font-size:0.74rem; color:var(--sub);">Once games finish on ESPN, graded green (HIT) and red (MISS) cards appear here automatically and save to your cumulative ledger.</div></div>`;
-    if (moreBtn) moreBtn.style.display = "none";
+    recapEl.style.display = "flex";
+    recapEl.innerHTML = noticeHtml + mktCardsHtml + toolbarHtml + `<div class="card" style="text-align:center; padding:18px;"><div style="font-size:0.86rem; font-weight:800;">No Finalized Picks Match This Filter Yet</div><div style="font-size:0.73rem; color:var(--sub); margin-top:3px;">Completed games automatically grade into your ledger once ESPN posts final box scores.</div></div>`;
     return;
   }
 
-  const slice = filtered.slice(0, visibleLimit);
-  if (moreBtn) {
-    moreBtn.style.display = filtered.length > visibleLimit ? "block" : "none";
-    moreBtn.textContent = `Show More (${filtered.length - visibleLimit} remaining)`;
-  }
+  const orderedRows = recapGroupBy === "game"
+    ? [...filtered].sort((a, b) => String(a.gameLabel || "").localeCompare(String(b.gameLabel || "")))
+    : filtered;
 
-  listEl.innerHTML = summaryHtml + slice.map(item => `
-    <article class="card recap-card ${item.hit ? "hit" : "miss"}">
-      <div class="c-head">
-        <div>
-          <div style="display:flex; align-items:center; gap:5px; margin-bottom:2px; flex-wrap:wrap;">
-            <span class="s-tag ${item.hit ? "" : "cyan"}" style="background:${item.hit ? "rgba(16,185,129,0.2)" : "rgba(239,68,68,0.2)"}; color:${item.hit ? "#34d399" : "#f87171"};">${item.hit ? "✅ HIT" : "❌ MISS"}</span>
-            <span class="s-tag gold">${escHtml(item.badge)}</span>
-            ${item.qualified ? `<span class="s-tag qual">★ BET QUALIFIED</span>` : ""}
-          </div>
-          <div class="c-name">${escHtml(item.title)}</div>
-          <div class="c-meta">${escHtml(item.finalText)} • ${fmtAmerican(item.oddsAm)} (${item.probPct}% Sim)</div>
-        </div>
-        <span style="font-weight:800; font-size:0.85rem; color:${item.hit ? "#10b981" : "#ef4444"};">${item.unitDelta >= 0 ? "+" : ""}${item.unitDelta.toFixed(2)}u</span>
-      </div>
-    </article>
-  `).join("");
+  const tableRowsHtml = orderedRows.map(item => {
+    const uColor = item.unitDelta >= 0 ? "var(--emerald)" : "var(--danger)";
+    const evStr = item.evPct ? `+${item.evPct}%` : "—";
+    return `<tr>
+      <td style="white-space:nowrap; color:var(--sub);">${escHtml(item.dateStr || "Final")}</td>
+      <td>
+        <div style="font-weight:800; color:#fff;">${escHtml(item.title)}</div>
+        <div style="font-size:0.66rem; color:var(--muted);">${escHtml(item.gameLabel || "")} • ${escHtml(item.finalText)}</div>
+      </td>
+      <td>
+        <span class="s-tag ${item.qualified ? "qual" : "cyan"}">${item.qualified ? "★ " : ""}${escHtml(item.badge)}</span>
+      </td>
+      <td style="white-space:nowrap;">
+        <div style="font-weight:700;">${fmtAmerican(item.oddsAm)}</div>
+        <div style="font-size:0.65rem; color:var(--muted);">${escHtml(item.book || "Consensus")}</div>
+      </td>
+      <td><span class="res-pill ${item.hit ? "hit" : "miss"}">${item.hit ? "Hit" : "Miss"}</span></td>
+      <td style="font-weight:800; color:${uColor}; white-space:nowrap;">${item.unitDelta >= 0 ? "+" : ""}${item.unitDelta.toFixed(2)}u</td>
+      <td style="color:var(--cyan); font-weight:700; white-space:nowrap;">${escHtml(evStr)}</td>
+    </tr>`;
+  }).join("");
+
+  recapEl.style.display = "flex";
+  recapEl.innerHTML = `${noticeHtml}${mktCardsHtml}${toolbarHtml}<div class="recap-table-wrap">
+    <table class="recap-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Selection & Final</th>
+          <th>Market</th>
+          <th>Price</th>
+          <th>Result</th>
+          <th>Units</th>
+          <th>EV Edge</th>
+        </tr>
+      </thead>
+      <tbody>${tableRowsHtml}</tbody>
+    </table>
+  </div>`;
 }
 
 function buildTopParlay() {
@@ -1305,6 +1369,8 @@ function renderDots(dotsStr) {
 }
 
 function renderBetsTab() {
+  const recapEl = document.getElementById("recapWorkspace");
+  if (recapEl) recapEl.style.display = "none";
   const listEl = document.getElementById("cardsList");
   const moreBtn = document.getElementById("loadMoreBtn");
   if (moreBtn) moreBtn.style.display = "none";
@@ -1514,9 +1580,11 @@ function renderGroupedPropsSections(p, pidStr, pool, isAlt) {
 }
 
 function render() {
+  const recapEl = document.getElementById("recapWorkspace");
   if (activeHub === "bets") { renderBetsTab(); return; }
   if (activeHub === "nba" && nbaSubView === "recap") { renderScopedRecap("NBA"); return; }
   if (activeHub === "ncaa" && ncaaSubView === "recap") { renderScopedRecap("NCAA"); return; }
+  if (recapEl) recapEl.style.display = "none";
 
   const listEl = document.getElementById("cardsList"), moreBtn = document.getElementById("loadMoreBtn");
   if (!listEl) return;
