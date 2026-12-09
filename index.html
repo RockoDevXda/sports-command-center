@@ -289,6 +289,121 @@
     }
     .f-chip.active { background: var(--emerald); color: #03150a; border-color: var(--emerald); }
 
+    /* How to Read a Projection Guide Card */
+    .guide-details {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+    .guide-details > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--sub);
+      user-select: none;
+    }
+    .guide-details > summary::-webkit-details-marker { display: none; }
+    .guide-body {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.74rem;
+    }
+    .guide-row-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .guide-dot-model { width: 8px; height: 8px; border-radius: 2px; background: var(--orange); display: inline-block; }
+    .guide-dot-market { width: 8px; height: 8px; border-radius: 2px; background: #3b82f6; display: inline-block; }
+    .guide-title-strong { font-weight: 800; color: #fff; }
+    .guide-desc { color: var(--sub); }
+    .guide-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+      position: relative;
+    }
+    .guide-fill-model { height: 100%; width: 64%; background: var(--orange); border-radius: 999px; }
+    .guide-fill-market { height: 100%; width: 46%; background: #3b82f6; border-radius: 999px; }
+    .guide-fill-diff {
+      position: absolute;
+      top: 0;
+      left: 46%;
+      width: 18%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(251, 146, 60, 0.85),
+        rgba(251, 146, 60, 0.85) 4px,
+        rgba(14, 20, 30, 0.9) 4px,
+        rgba(14, 20, 30, 0.9) 8px
+      );
+    }
+
+    /* Card-level Model vs Market Comparison Bar */
+    .mm-box {
+      margin-top: 7px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: rgba(7, 10, 15, 0.65);
+      border: 1px solid rgba(30, 41, 59, 0.85);
+    }
+    .mm-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+    .mm-track {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+    .mm-bar-market {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background: #3b82f6;
+      opacity: 0.85;
+    }
+    .mm-bar-model {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background: var(--orange);
+      opacity: 0.9;
+    }
+    .mm-bar-diff {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(251, 146, 60, 0.9),
+        rgba(251, 146, 60, 0.9) 3px,
+        rgba(7, 10, 15, 0.85) 3px,
+        rgba(7, 10, 15, 0.85) 6px
+      );
+    }
+
     .parlay-banner {
       display: flex;
       justify-content: space-between;
@@ -320,507 +435,4 @@
       gap: 8px;
       margin-bottom: 8px;
     }
-    .b-stat {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 10px;
-      text-align: center;
-    }
-    .b-stat-lbl { font-size: 0.66rem; color: var(--sub); text-transform: uppercase; font-weight: 700; }
-    .b-stat-val { font-size: 1rem; font-weight: 800; margin-top: 2px; }
-
-    .list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 10px;
-    }
-    .card, .bet-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 11px 12px;
-    }
-    .card.in-slip { border-color: var(--cyan); }
-    .recap-card.hit {
-      border-left: 4px solid #10b981;
-      background: rgba(16, 185, 129, 0.08);
-    }
-    .recap-card.miss {
-      border-left: 4px solid #ef4444;
-      background: rgba(239, 68, 68, 0.08);
-    }
-
-    .c-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .c-name { font-size: 0.9rem; font-weight: 800; color: #fff; }
-    .c-meta { font-size: 0.72rem; color: var(--sub); margin-top: 2px; }
-    .edge-tag {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--emerald);
-      border-radius: 6px;
-      padding: 3px 7px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .sharp-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-    .s-tag {
-      background: rgba(16, 185, 129, 0.14);
-      color: var(--emerald);
-      border-radius: 5px;
-      padding: 2px 6px;
-      font-size: 0.66rem;
-      font-weight: 700;
-    }
-    .s-tag.cyan { background: rgba(56, 189, 248, 0.15); color: var(--cyan); }
-    .s-tag.gold { background: rgba(245, 158, 11, 0.16); color: var(--gold); }
-
-    .h2h-bar {
-      margin-top: 7px;
-      padding: 5px 8px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.03);
-      font-size: 0.7rem;
-      color: var(--sub);
-    }
-    .ncaa-scores {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 8px;
-      font-size: 0.76rem;
-      color: var(--sub);
-    }
-    .ncaa-grid, .prop-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .prop-grid { grid-template-columns: repeat(2, 1fr); }
-
-    /* Collapsible Card & Stat Category Sections */
-    .prop-collapse { margin-top: 8px; }
-    .prop-collapse > summary {
-      list-style: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: var(--cyan);
-      padding: 5px 9px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      user-select: none;
-    }
-    .prop-collapse > summary::-webkit-details-marker { display: none; }
-    .prop-collapse .chev-arrow {
-      display: inline-block;
-      transition: transform 0.18s ease;
-    }
-    .prop-collapse[open] .chev-arrow { transform: rotate(180deg); }
-    .prop-collapse-body {
-      margin-top: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .prop-cat-group {
-      border-top: 1px solid var(--border);
-      padding-top: 6px;
-    }
-    .prop-cat-title {
-      font-size: 0.67rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .p-btn {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 8px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      text-align: left;
-    }
-    .p-btn.hot .prob-val { color: var(--emerald); }
-    .p-btn.selected { background: var(--cyan); color: #03131f; border-color: var(--cyan); }
-    .p-btn.selected .prob-val, .p-btn.selected .sim-hint, .p-btn.selected .hit-mini { color: #03131f; }
-    .prob-val { font-weight: 800; display: flex; flex-direction: column; align-items: flex-end; }
-    .sim-hint { display: block; font-size: 0.63rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
-    .hit-mini { font-size: 0.62rem; color: var(--sub); font-weight: 700; }
-
-    .streak-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 7px;
-      font-size: 0.7rem;
-      color: var(--sub);
-    }
-    .dots-wrap { display: flex; gap: 3px; }
-    .g-dot { width: 7px; height: 7px; border-radius: 50%; background: #334155; }
-    .g-dot.hit { background: var(--emerald); }
-
-    .ev-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-    }
-    .ev-m-lbl { font-size: 0.64rem; color: var(--sub); font-weight: 700; text-transform: uppercase; }
-    .ev-m-val { font-size: 0.82rem; font-weight: 800; margin-top: 2px; }
-
-    .status-pill { border-radius: 6px; padding: 2px 7px; font-size: 0.68rem; font-weight: 800; }
-    .status-pill.won { background: rgba(16, 185, 129, 0.2); color: var(--emerald); }
-    .status-pill.lost { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
-    .status-pill.live { background: rgba(56, 189, 248, 0.2); color: var(--cyan); }
-    .status-pill.pending { background: rgba(245, 158, 11, 0.2); color: var(--gold); }
-
-    .leg-row { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--border); font-size: 0.74rem; }
-    .leg-top { display: flex; justify-content: space-between; font-weight: 700; }
-    .leg-sub { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--sub); margin-top: 2px; }
-    .prog-track { height: 5px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 5px; }
-    .prog-fill { height: 100%; background: var(--cyan); }
-    .prog-fill.hit { background: var(--emerald); }
-    .prog-fill.miss { background: var(--danger); }
-
-    .hedge-drawer { margin-top: 8px; padding: 8px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border); }
-    .hedge-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 800; margin-bottom: 6px; }
-    .hedge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
-
-    .load-more-btn {
-      display: block;
-      margin: 14px auto 0;
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .slip-bar {
-      display: none;
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: var(--bottom-nav-h);
-      z-index: 32;
-      background: rgba(10, 14, 22, 0.98);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--cyan);
-      padding: 8px 12px;
-    }
-    body.has-slip .slip-bar { display: block; }
-    .slip-top, .kelly-row, .book-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .kelly-row, .book-row { margin-top: 6px; font-size: 0.72rem; }
-    .stake-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: #070a0f;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 2px 6px;
-      font-size: 0.7rem;
-      font-weight: 700;
-    }
-    .stake-box input {
-      width: 54px;
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-align: right;
-    }
-    .kelly-pill {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--emerald);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      border-radius: 7px;
-      padding: 3px 8px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .kelly-pill.no-edge {
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--danger);
-      border-color: rgba(239, 68, 68, 0.4);
-    }
-    .book-sel {
-      background: #070a0f;
-      color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 3px 6px;
-      font-size: 0.7rem;
-      font-weight: 700;
-    }
-    .btn-book {
-      background: var(--cyan);
-      color: #03131f;
-      border: none;
-      border-radius: 7px;
-      padding: 4px 9px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .slip-chips { display: flex; gap: 5px; overflow-x: auto; margin-top: 6px; padding-bottom: 2px; }
-    .s-chip {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 3px 7px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .s-chip span { cursor: pointer; color: var(--danger); margin-left: 4px; font-weight: 900; }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand-wrap">
-      <img src="./icon-512.jpeg" alt="PickPulse" class="brand-icon" />
-      <div>
-        <div class="brand-title">PickPulse</div>
-        <div class="sync-row">
-          <span class="sync-dot"></span>
-          <span id="syncText">Syncing live slates...</span>
-        </div>
-      </div>
-    </div>
-    <div class="header-actions">
-      <button class="btn-sm" onclick="handleManualRefresh()">↻ Sync</button>
-    </div>
-  </header>
-
-  <div class="app-shell">
-    <!-- Desktop Left Sidebar Rail -->
-    <aside class="side-rail" aria-label="Primary Navigation">
-      <div class="rail-section-lbl">Workspaces</div>
-      <button id="railEv" class="rail-btn active-ev" onclick="switchHub('ev')">
-        <span>💎 +EV Edge Board</span>
-        <span class="rail-badge" id="evCount">0</span>
-      </button>
-
-      <button id="railNba" class="rail-btn" onclick="switchHub('nba', 'props')">
-        <span>🏀 NBA Hub</span>
-        <span class="rail-badge" id="nbaTotalCount">0</span>
-      </button>
-      <div class="rail-sub-group">
-        <button id="railNbaProps" class="rail-sub-btn" onclick="switchHub('nba', 'props')">🔥 Player Props (<span id="nbaCount">0</span>)</button>
-        <button id="railNbaGames" class="rail-sub-btn" onclick="switchHub('nba', 'games')">📊 Game Lines (<span id="nbaGamesCount">0</span>)</button>
-        <button id="railNbaRecap" class="rail-sub-btn" onclick="switchHub('nba', 'recap')">📋 NBA Recap</button>
-      </div>
-
-      <button id="railNcaa" class="rail-btn" onclick="switchHub('ncaa', 'games')">
-        <span>🎓 NCAA Hub</span>
-        <span class="rail-badge" id="ncaaCount">0</span>
-      </button>
-      <div class="rail-sub-group">
-        <button id="railNcaaGames" class="rail-sub-btn" onclick="switchHub('ncaa', 'games')">🏀 NCAA Predictions</button>
-        <button id="railNcaaRecap" class="rail-sub-btn" onclick="switchHub('ncaa', 'recap')">📋 NCAA Recap</button>
-      </div>
-
-      <div class="rail-section-lbl">Tracking</div>
-      <button id="railBets" class="rail-btn" onclick="switchHub('bets')">
-        <span>🎟️ My Tracked Bets</span>
-        <span class="rail-badge" id="betsCount">0</span>
-      </button>
-    </aside>
-
-    <!-- Main Workspace Stage -->
-    <div class="main-stage">
-      <div class="wrap">
-        <div class="hub-header">
-          <div class="hub-title" id="hubTitle">💎 +EV Edge Board</div>
-        </div>
-
-        <!-- Hub-Specific Sub-Tabs (Shown inside NBA Hub & NCAA Hub) -->
-        <div id="nbaSubTabs" class="sub-tabs" style="display:none;">
-          <button id="subNbaProps" class="sub-tab active-nba" onclick="switchHub('nba', 'props')">🔥 Player Props</button>
-          <button id="subNbaGames" class="sub-tab" onclick="switchHub('nba', 'games')">🏀 Game Lines</button>
-          <button id="subNbaRecap" class="sub-tab" onclick="switchHub('nba', 'recap')">📊 NBA Recap</button>
-        </div>
-
-        <div id="ncaaSubTabs" class="sub-tabs" style="display:none;">
-          <button id="subNcaaGames" class="sub-tab active-ncaa" onclick="switchHub('ncaa', 'games')">🏀 NCAA Predictions</button>
-          <button id="subNcaaRecap" class="sub-tab" onclick="switchHub('ncaa', 'recap')">📊 NCAA Recap</button>
-        </div>
-
-        <div id="marketControls">
-          <div class="search-row">
-            <input id="searchInput" class="search-input" type="text" placeholder="Search player or team..." oninput="resetAndRender()" />
-            <select id="filterSelect" class="filter-select" onchange="resetAndRender()">
-              <option value="ALL">All Matchups</option>
-              <option value="edge">High Edge Only</option>
-              <option value="slip">In Slip Only</option>
-            </select>
-          </div>
-
-          <div id="evChips" class="chips-row">
-            <button class="f-chip active" onclick="setEvFilter('ALL', this)">ALL +EV EDGES</button>
-            <button class="f-chip" onclick="setEvFilter('MAX', this)">🔥 15%+ MAX EV</button>
-            <button class="f-chip" onclick="setEvFilter('PROPS', this)">NBA PROPS</button>
-            <button class="f-chip" onclick="setEvFilter('NBAGAMES', this)">NBA GAMES</button>
-            <button class="f-chip" onclick="setEvFilter('NCAA', this)">NCAA GAMES</button>
-          </div>
-
-          <div id="nbaChips" class="chips-row" style="display:none;">
-            <button class="f-chip active" onclick="setSubFilter('ALL', this)">ALL PROPS</button>
-            <button class="f-chip" onclick="setSubFilter('WATCH', this)">★ WATCHLIST</button>
-            <button class="f-chip" onclick="setSubFilter('UNDERS', this)">⬇ UNDERS</button>
-            <button class="f-chip" onclick="setSubFilter('ALTS', this)">🪜 ALT LADDERS</button>
-            <button class="f-chip" onclick="setSubFilter('HOT', this)">🔥 8/10 STREAKS</button>
-            <button class="f-chip" onclick="setSubFilter('USG', this)">⚡ USAGE BUMPS</button>
-            <button class="f-chip" onclick="setSubFilter('PTS', this)">POINTS</button>
-            <button class="f-chip" onclick="setSubFilter('REB', this)">REBOUNDS</button>
-            <button class="f-chip" onclick="setSubFilter('AST', this)">ASSISTS</button>
-            <button class="f-chip" onclick="setSubFilter('PRA', this)">PRA</button>
-          </div>
-
-          <div id="nbaGamesChips" class="chips-row" style="display:none;">
-            <button class="f-chip active" onclick="setNbaGamesFilter('ALL', this)">ALL NBA GAMES</button>
-            <button class="f-chip" onclick="setNbaGamesFilter('B2B', this)">💤 B2B FATIGUE</button>
-            <button class="f-chip" onclick="setNbaGamesFilter('MOVES', this)">📉 LINE MOVES</button>
-            <button class="f-chip" onclick="setNbaGamesFilter('TOTALS', this)">🎯 BEST TOTALS</button>
-            <button class="f-chip" onclick="setNbaGamesFilter('SPREADS', this)">📊 BEST SPREADS</button>
-          </div>
-
-          <div id="ncaaChips" class="chips-row" style="display:none;">
-            <button class="f-chip active" onclick="setNcaaFilter('ALL', this)">ALL NCAA PREDICTIONS</button>
-            <button class="f-chip" onclick="setNcaaFilter('SPREADS', this)">📊 BEST ATS SPREADS</button>
-            <button class="f-chip" onclick="setNcaaFilter('TOTALS', this)">🎯 BEST OVER/UNDERS</button>
-          </div>
-
-          <div id="recapChips" class="chips-row" style="display:none;">
-            <button class="f-chip active" onclick="setRecapOutcomeFilter('ALL', this)">ALL GRADED</button>
-            <button class="f-chip" onclick="setRecapOutcomeFilter('HIT', this)">✅ HITS ONLY</button>
-            <button class="f-chip" onclick="setRecapOutcomeFilter('MISS', this)">❌ MISSES ONLY</button>
-          </div>
-
-          <div class="parlay-banner" id="heroParlay" style="display:none;">
-            <div>
-              <div class="parlay-banner-text">🎯 AI Top 4-Leg +EV Parlay</div>
-              <div class="parlay-banner-sub" id="heroParlaySub">Calculating optimal edges...</div>
-            </div>
-            <button class="btn-quick-parlay" onclick="loadTopParlay()">+ Load 4 Legs</button>
-          </div>
-        </div>
-
-        <div id="betsControls" style="display:none;">
-          <div class="bets-summary">
-            <div class="b-stat"><div class="b-stat-lbl">Active Risk</div><div class="b-stat-val" id="statActiveRisk" style="color:var(--cyan);">$0</div></div>
-            <div class="b-stat"><div class="b-stat-lbl">Net P/L</div><div class="b-stat-val" id="statNetPL">$0</div></div>
-            <div class="b-stat"><div class="b-stat-lbl">Record</div><div class="b-stat-val" id="statRecord">0-0</div></div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-size:0.7rem; color:var(--muted);" id="livePollStatus">Live ESPN auto-tracker active (45s)</span>
-            <button class="btn-sm" style="padding:4px 9px; font-size:0.7rem; border-color:var(--cyan); color:var(--cyan);" onclick="refreshTrackedBets()">⚡ Update Live Scores</button>
-          </div>
-        </div>
-
-        <main class="list" id="cardsList"></main>
-        <button class="load-more-btn" id="loadMoreBtn" style="display:none;" onclick="showMore()">Show More Results</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Mobile Fixed Bottom Navigation Bar -->
-  <nav class="bottom-nav" aria-label="Mobile Navigation">
-    <button id="bNavEv" class="b-nav-btn active-ev" onclick="switchHub('ev')">
-      <span class="nav-ico">💎</span>
-      <span>+EV (<span id="bEvCount">0</span>)</span>
-    </button>
-    <button id="bNavNba" class="b-nav-btn" onclick="switchHub('nba', 'props')">
-      <span class="nav-ico">🏀</span>
-      <span>NBA (<span id="bNbaCount">0</span>)</span>
-    </button>
-    <button id="bNavNcaa" class="b-nav-btn" onclick="switchHub('ncaa', 'games')">
-      <span class="nav-ico">🎓</span>
-      <span>NCAA (<span id="bNcaaCount">0</span>)</span>
-    </button>
-    <button id="bNavBets" class="b-nav-btn" onclick="switchHub('bets')">
-      <span class="nav-ico">🎟️</span>
-      <span>Bets (<span id="bBetsCount">0</span>)</span>
-    </button>
-  </nav>
-
-  <div class="slip-bar" id="slipBar">
-    <div class="slip-top">
-      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-        <span style="font-size:0.74rem; font-weight:800; color:var(--emerald);">🎯 SLIP (<span id="slipCount">0</span>)</span>
-        <span class="stake-box" title="Sportsbook Odds">Odds<input type="text" id="bookOddsInput" value="-110" oninput="updateSlipUI(false)" /></span>
-        <span class="stake-box" title="Wager Stake">$<input type="number" id="stakeInput" value="25" min="1" oninput="updateSlipUI(false)" /></span>
-        <span style="font-size:0.73rem; font-weight:800; color:var(--cyan);" id="slipPayout">→ $48</span>
-      </div>
-      <div style="display:flex; gap:5px;">
-        <button class="btn-quick-parlay" style="padding:4px 8px; font-size:0.7rem;" onclick="saveTrackedBet()">📌 Track</button>
-        <button id="shareSlipBtn" class="btn-sm" style="padding:3px 8px; font-size:0.7rem; border-color:var(--cyan); color:var(--cyan);" onclick="shareCurrentSlip()">📤 Share</button>
-        <button class="btn-sm" style="padding:3px 7px; font-size:0.7rem;" onclick="clearSlip()">×</button>
-      </div>
-    </div>
-    <div class="kelly-row">
-      <div style="display:flex; align-items:center; gap:5px;">
-        <span style="color:var(--sub); font-weight:700;">Bankroll</span>
-        <span class="stake-box">$<input type="number" id="bankrollInput" value="500" min="10" oninput="saveBankrollAndCalc()" /></span>
-        <select id="kellyFracSelect" style="background:#0a0e14; border:1px solid var(--border); color:#fff; border-radius:5px; padding:2px 4px; font-size:0.68rem; font-weight:700;" onchange="updateSlipUI(false)">
-          <option value="0.25" selected>1/4 Kelly</option>
-          <option value="0.5">1/2 Kelly</option>
-          <option value="1.0">Full Kelly</option>
-        </select>
-      </div>
-      <button id="kellyApplyBtn" class="kelly-pill" onclick="applyKellyStake()">⚡ Kelly: $0 (0%)</button>
-    </div>
-    <div class="book-row">
-      <div style="display:flex; align-items:center; gap:5px;">
-        <span style="color:var(--sub); font-weight:700;">Platform</span>
-        <select id="sportsbookSelect" class="book-sel" onchange="savePreferredBook()">
-          <option value="pp">PrizePicks (Pick'em)</option>
-          <option value="ud">Underdog (Pick'em)</option>
-          <option value="dk">DraftKings Sportsbook</option>
-          <option value="pk6">DraftKings Pick6</option>
-          <option value="fd">FanDuel Sportsbook</option>
-          <option value="hr">Hard Rock Bet</option>
-          <option value="mgm">BetMGM</option>
-          <option value="sl">Sleeper Picks</option>
-          <option value="betr">Betr Picks</option>
-        </select>
-      </div>
-      <button id="openBookBtn" class="btn-book" onclick="openSportsbookWithSlip()">🚀 Copy & Open App</button>
-    </div>
-    <div class="slip-chips" id="slipChips"></div>
-  </div>
-
-  <script src="./app.js"></script>
-</body>
-</html>
+    .b-
