@@ -289,6 +289,54 @@
     }
     .f-chip.active { background: var(--emerald); color: #03150a; border-color: var(--emerald); }
 
+    /* Team Comparison Panel */
+    .cmp-details {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+    .cmp-details > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--cyan);
+      user-select: none;
+    }
+    .cmp-details > summary::-webkit-details-marker { display: none; }
+    .cmp-body { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .cmp-select-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
+    .cmp-select {
+      background: var(--card);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      width: 100%;
+    }
+    .cmp-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 6px;
+      background: rgba(7, 10, 15, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.74rem;
+    }
+    .cmp-col-a { text-align: left; font-weight: 800; color: var(--orange); }
+    .cmp-col-mid { text-align: center; color: var(--muted); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; }
+    .cmp-col-b { text-align: right; font-weight: 800; color: var(--cyan); }
+    .cmp-row { display: contents; }
+    .cmp-row > div { padding: 3px 0; border-bottom: 1px solid rgba(30, 41, 59, 0.55); }
+
     /* How to Read a Projection Guide Card */
     .guide-details {
       background: var(--panel);
@@ -845,6 +893,22 @@
             <button class="f-chip" onclick="setRecapOutcomeFilter('HIT', this)">✅ HITS ONLY</button>
             <button class="f-chip" onclick="setRecapOutcomeFilter('MISS', this)">❌ MISSES ONLY</button>
           </div>
+
+          <!-- Interactive Team Comparison Drawer (Shown inside NBA Hub & NCAA Hub) -->
+          <details id="teamCompareBox" class="cmp-details" style="display:none;">
+            <summary>
+              <span>⚖️ Team Comparison (Head-to-Head Model Breakdown)</span>
+              <span class="chev-arrow">▾</span>
+            </summary>
+            <div class="cmp-body">
+              <div class="cmp-select-row">
+                <select id="cmpTeamA" class="cmp-select" onchange="renderTeamComparison()"></select>
+                <span style="font-size:0.72rem; font-weight:800; color:var(--muted);">VS</span>
+                <select id="cmpTeamB" class="cmp-select" onchange="renderTeamComparison()"></select>
+              </div>
+              <div id="cmpOutput" class="cmp-grid"></div>
+            </div>
+          </details>
 
           <!-- Collapsible How to Read a Projection Legend Card -->
           <details class="guide-details">
